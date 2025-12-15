@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - E-Hospital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+</head>
+<body class="bg-gray-50">
+  <!-- Header -->
+  <header class="bg-white shadow-md">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="text-2xl font-bold text-blue-600">E-Hospital</div>
+      <nav class="hidden md:flex space-x-6">
+        <a href="index.html" class="text-gray-700 hover:text-blue-600">Home</a>
+        <a href="index.html#services" class="text-gray-700 hover:text-blue-600">Services</a>
+        <a href="index.html#doctors" class="text-gray-700 hover:text-blue-600">Doctors</a>
+        <a href="index.html#contact" class="text-gray-700 hover:text-blue-600">Contact</a>
+        <div id="auth-nav" class="flex items-center space-x-2">
+          <!-- Login button (shown when not authenticated) -->
+          <a href="login.html" id="login-link" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">Login</a>
+          
+          <!-- Profile section (shown when authenticated) -->
+          <div id="profile-section" class="hidden flex items-center space-x-2">
+            <img id="profile-avatar" src="https://via.placeholder.com/32?text=U" alt="Profile" class="w-8 h-8 rounded-full">
+            <span id="profile-name" class="text-gray-700 font-medium"></span>
+            <div class="relative">
+              <button id="profile-dropdown" class="text-gray-700 hover:text-blue-600 flex items-center">
+                <i class="fas fa-user-circle text-2xl"></i>
+              </button>
+              <div id="dropdown-menu" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 hidden z-50">
+                <a href="profile.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                <a href="#" id="logout-link" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div class="md:hidden">
+        <button id="menu-btn" class="text-gray-700 focus:outline-none">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container mx-auto px-4 py-8 max-w-md">
+    <div class="bg-white p-8 rounded-2xl shadow-2xl animate-slide-up" data-aos="zoom-in">
+    <div class="text-center mb-8">
+      <i class="fas fa-user-md text-6xl text-blue-500 mb-4 animate-pulse"></i>
+      <h2 class="text-3xl font-bold text-gray-800">Welcome Back</h2>
+      <p class="text-gray-600">Login to your E-Hospital account</p>
+    </div>
+    <form id="login-form">
+      <div class="mb-6" data-aos="fade-up" data-aos-delay="100">
+        <label class="block text-gray-700 mb-2 font-semibold" for="email">
+          <i class="fas fa-envelope mr-2 text-blue-500"></i>Email
+        </label>
+        <input type="email" id="email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus transition duration-300" placeholder="Enter your email" required>
+      </div>
+      <div class="mb-6" data-aos="fade-up" data-aos-delay="200">
+        <label class="block text-gray-700 mb-2 font-semibold" for="password">
+          <i class="fas fa-lock mr-2 text-blue-500"></i>Password
+        </label>
+        <input type="password" id="password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus transition duration-300" placeholder="Enter your password" required>
+      </div>
+      <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition duration-300 btn-glow font-semibold text-lg" data-aos="fade-up" data-aos-delay="300">Login</button>
+    </form>
+    <div class="text-center mt-6" data-aos="fade-up" data-aos-delay="400">
+      <p class="text-gray-600">Don't have an account? <a href="register.html" class="text-blue-600 hover:text-blue-800 font-semibold transition duration-300">Register here</a></p>
+      <p class="text-gray-600 mt-2"><a href="#" id="forgot-password-link" class="text-blue-600 hover:text-blue-800 transition duration-300">Forgot password?</a></p>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgot-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+      <div class="bg-white p-6 rounded-lg w-full max-w-md">
+        <h3 class="text-xl font-bold mb-4">Forgot Password</h3>
+        <p class="text-gray-600 mb-4">Enter your email to receive a password reset link.</p>
+        <form id="forgot-form">
+          <div class="mb-4">
+            <label class="block text-gray-700 mb-2" for="forgot-email">Email</label>
+            <input type="email" id="forgot-email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter your email" required>
+          </div>
+          <div class="flex space-x-2">
+            <button type="submit" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700">Send Reset Link</button>
+            <button type="button" id="close-forgot-modal" class="flex-1 bg-gray-500 text-white py-2 px-4 rounded-md hover:bg-gray-600">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script src="js/app.js"></script>
+  <script>
+    AOS.init();
+  </script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

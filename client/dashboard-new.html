@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - E-Hospital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+  <style>
+    .animate-fade-in { animation: fadeIn 1s ease-in; }
+    .animate-slide-up { animation: slideUp 1s ease-out; }
+    .animate-bounce-in { animation: bounceIn 1s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes bounceIn { 0% { transform: scale(0.3); opacity: 0; } 50% { transform: scale(1.05); } 70% { transform: scale(0.9); } 100% { transform: scale(1); opacity: 1; } }
+  </style>
+</head>
+<body class="bg-gray-100">
+  <div class="flex">
+    <!-- Sidebar -->
+    <div class="w-64 bg-white h-screen shadow-md animate-slide-up sidebar">
+      <div class="p-4">
+        <div class="flex items-center mb-4">
+          <img id="userAvatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50&h=50&fit=crop&crop=face" alt="User Avatar" class="w-12 h-12 rounded-full mr-3 shadow-lg">
+          <div>
+            <h2 class="text-xl font-bold text-blue-600">E-Hospital</h2>
+            <p class="text-sm text-gray-600">Welcome back!</p>
+          </div>
+        </div>
+      </div>
+      <nav class="mt-4">
+        <a href="index.html" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-home mr-2"></i>Home
+        </a>
+        <a href="#appointments" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-calendar-check mr-2"></i>Appointments
+        </a>
+        <a href="#medicines" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-pills mr-2"></i>Medicines
+        </a>
+        <a href="#payments" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-credit-card mr-2"></i>Payments
+        </a>
+        <a href="#analytics" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-chart-line mr-2"></i>Analytics
+        </a>
+        <a href="profile.html" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-user mr-2"></i>Profile
+        </a>
+        <a href="video.html" class="block py-2 px-4 text-green-700 hover:bg-green-100 hover:text-green-800 transition duration-300">
+          <i class="fas fa-video mr-2"></i>Video Call
+        </a>
+        <a href="#" onclick="logout()" class="block py-2 px-4 text-red-700 hover:bg-red-100 hover:text-red-800 transition duration-300">
+          <i class="fas fa-sign-out-alt mr-2"></i>Logout
+        </a>
+      </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 p-8">
+      <!-- Header -->
+      <header class="bg-white shadow-sm rounded-lg p-4 mb-8 animate-fade-in">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center">
+            <img id="headerAvatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=40&h=40&fit=crop&crop=face" alt="User Avatar" class="w-10 h-10 rounded-full mr-3">
+            <div>
+              <h1 class="text-2xl font-bold text-gray-800">Welcome , Hemant</h1>
+              <p class="text-sm text-gray-600">Patient Dashboard</p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-4">
+            <button id="homeMedicalBtn" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition duration-300">
+              <i class="fas fa-user-md mr-2"></i>Home Medical
+            </button>
+            <div class="relative">
+              <button id="notificationBtn" class="text-gray-600 hover:text-gray-800 relative">
+                <i class="fas fa-bell text-xl"></i>
+                <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
+              </button>
+              <div id="notificationDropdown" class="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg hidden z-50">
+                <div class="p-4 border-b">
+                  <h3 class="font-semibold">Notifications</h3>
+                </div>
+                <div class="max-h-64 overflow-y-auto">
+                  <div class="p-3 border-b hover:bg-gray-50">
+                    <p class="text-sm"><i class="fas fa-calendar-check text-blue-500 mr-2"></i>Appointment reminder: Dr. Smith tomorrow</p>
+                  </div>
+                  <div class="p-3 border-b hover:bg-gray-50">
+                    <p class="text-sm"><i class="fas fa-pills text-green-500 mr-2"></i>Medicine refill needed</p>
+                  </div>
+                  <div class="p-3 hover:bg-gray-50">
+                    <p class="text-sm"><i class="fas fa-credit-card text-purple-500 mr-2"></i>Payment due for lab tests</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition duration-300">
+              <i class="fas fa-sign-out-alt mr-2"></i>Logout
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <h1 class="text-3xl font-bold mb-8 animate-fade-in">Patient Dashboard</h1>
+
+      <!-- Quick Stats -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-lg shadow-md animate-bounce-in card-hover" data-aos="fade-up">
+          <i class="fas fa-calendar-check text-3xl text-blue-500 mb-2 pulse"></i>
+          <h3 class="text-2xl font-bold">5</h3>
+          <p class="text-gray-600">Total Appointments</p>
+          <span class="text-sm text-green-600 font-semibold">+2 Upcoming</span>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md animate-bounce-in card-hover" data-aos="fade-up" data-aos-delay="100">
+          <i class="fas fa-pills text-3xl text-green-500 mb-2 pulse"></i>
+          <h3 class="text-2xl font-bold">12</h3>
+          <p class="text-gray-600">Medicines Ordered</p>
+          <span class="text-sm text-yellow-600 font-semibold">2 Low Stock</span>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md animate-bounce-in card-hover" data-aos="fade-up" data-aos-delay="200">
+          <i class="fas fa-credit-card text-3xl text-purple-500 mb-2 pulse"></i>
+          <h3 class="text-2xl font-bold">$250</h3>
+          <p class="text-gray-600">Total Payments</p>
+          <span class="text-sm text-blue-600 font-semibold">Last: $50</span>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md animate-bounce-in card-hover" data-aos="fade-up" data-aos-delay="300">
+          <i class="fas fa-heartbeat text-3xl text-red-500 mb-2 pulse"></i>
+          <h3 class="text-2xl font-bold">98%</h3>
+          <p class="text-gray-600">Health Score</p>
+          <span class="text-sm text-green-600 font-semibold">Excellent</span>
+        </div>
+      </div>
+
+      <!-- Profile and Notifications Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+        <!-- Profile Summary -->
+        <div class="bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up">
+          <h2 class="text-xl font-semibold mb-4">Profile Summary</h2>
+          <div class="flex items-center mb-4">
+            <img id="userAvatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50&h=50&fit=crop&crop=face" alt="User Avatar" class="w-16 h-16 rounded-full mr-4 shadow-lg">
+            <div>
+              <h3 class="font-semibold">John Doe</h3>
+              <p class="text-sm text-gray-600">Patient ID: P12345</p>
+            </div>
+          </div>
+          <div class="space-y-2 text-sm">
+            <p><i class="fas fa-envelope mr-2 text-blue-500"></i>john@example.com</p>
+            <p><i class="fas fa-phone mr-2 text-green-500"></i>+1 234 567 890</p>
+            <p><i class="fas fa-map-marker-alt mr-2 text-red-500"></i>New York, NY</p>
+          </div>
+          <button class="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 btn-glow">Edit Profile</button>
+        </div>
+
+        <!-- Notifications -->
+        <div class="bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up" data-aos-delay="100">
+          <h2 class="text-xl font-semibold mb-4">Notifications</h2>
+          <div class="space-y-3">
+            <div class="flex items-start p-3 bg-blue-50 rounded">
+              <i class="fas fa-calendar-check text-blue-500 mt-1 mr-3"></i>
+              <div>
+                <p class="text-sm font-semibold">Appointment Reminder</p>
+                <p class="text-xs text-gray-600">Dr. Smith tomorrow at 10 AM</p>
+              </div>
+            </div>
+            <div class="flex items-start p-3 bg-green-50 rounded">
+              <i class="fas fa-pills text-green-500 mt-1 mr-3"></i>
+              <div>
+                <p class="text-sm font-semibold">Medicine Refill</p>
+                <p class="text-xs text-gray-600">Aspirin running low</p>
+              </div>
+            </div>
+            <div class="flex items-start p-3 bg-yellow-50 rounded">
+              <i class="fas fa-exclamation-triangle text-yellow-500 mt-1 mr-3"></i>
+              <div>
+                <p class="text-sm font-semibold">Payment Due</p>
+                <p class="text-xs text-gray-600">Lab test payment pending</p>
+              </div>
+            </div>
+          </div>
+          <button class="mt-4 text-blue-600 hover:text-blue-800">View All</button>
+        </div>
+
+        <!-- Health Tips -->
+        <div class="bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up" data-aos-delay="200">
+          <h2 class="text-xl font-semibold mb-4">Health Tips</h2>
+          <div class="space-y-3">
+            <div class="p-3 bg-red-50 rounded">
+              <p class="text-sm"><i class="fas fa-heart text-red-500 mr-2"></i>Stay hydrated - drink 8 glasses of water daily</p>
+            </div>
+            <div class="p-3 bg-green-50 rounded">
+              <p class="text-sm"><i class="fas fa-apple-alt text-green-500 mr-2"></i>Eat more fruits and vegetables</p>
+            </div>
+            <div class="p-3 bg-blue-50 rounded">
+              <p class="text-sm"><i class="fas fa-running text-blue-500 mr-2"></i>Exercise for 30 minutes daily</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Appointments Section -->
+      <div id="appointments" class="mb-8 bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up">
+        <h2 class="text-2xl font-semibold mb-4">My Appointments</h2>
+        <button class="bg-blue-600 text-white px-4 py-2 rounded-md mb-4 hover:bg-blue-700 transition duration-300 btn-glow" onclick="showAppointmentModal()">Book New Appointment</button>
+        <div id="appointments-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="border p-4 rounded-lg card-hover">
+            <div class="flex items-center mb-2">
+              <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=40&h=40&fit=crop&crop=face" alt="Dr. John Doe" class="w-10 h-10 rounded-full mr-3">
+              <div>
+                <h3 class="font-semibold">Dr. John Doe</h3>
+                <span class="text-sm text-blue-600 bg-blue-100 px-2 py-1 rounded-full">Cardiology</span>
+              </div>
+            </div>
+            <p class="text-sm text-gray-600">Date: 2023-10-15 | Time: 10:00 AM</p>
+            <span class="inline-block bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full mt-2">Confirmed</span>
+          </div>
+          <div class="border p-4 rounded-lg card-hover">
+            <div class="flex items-center mb-2">
+              <img src="https://images.unsplash.com/photo-1594824476967-48c9d809b4e3?w=40&h=40&fit=crop&crop=face" alt="Dr. Jane Smith" class="w-10 h-10 rounded-full mr-3">
+              <div>
+                <h3 class="font-semibold">Dr. Jane Smith</h3>
+                <span class="text-sm text-green-600 bg-green-100 px-2 py-1 rounded-full">Neurology</span>
+              </div>
+            </div>
+            <p class="text-sm text-gray-600">Date: 2023-10-18 | Time: 2:00 PM</p>
+            <span class="inline-block bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full mt-2">Pending</span>
+          </div>
+          <div class="border p-4 rounded-lg card-hover">
+            <div class="flex items-center mb-2">
+              <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=40&h=40&fit=crop&crop=face" alt="Dr. Mike Johnson" class="w-10 h-10 rounded-full mr-3">
+              <div>
+                <h3 class="font-semibold">Dr. Mike Johnson</h3>
+                <span class="text-sm text-purple-600 bg-purple-100 px-2 py-1 rounded-full">Pediatrics</span>
+              </div>
+            </div>
+            <p class="text-sm text-gray-600">Date: 2023-10-20 | Time: 11:00 AM</p>
+            <span class="inline-block bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full mt-2">Confirmed</span>
+          </div>
+          <div class="border p-4 rounded-lg card-hover">
+            <div class="flex items-center mb-2">
+              <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?w=40&h=40&fit=crop&crop=face" alt="Dr. Sarah Lee" class="w-10 h-10 rounded-full mr-3">
+              <div>
+                <h3 class="font-semibold">Dr. Sarah Lee</h3>
+                <span class="text-sm text-red-600 bg-red-100 px-2 py-1 rounded-full">Orthopedics</span>
+              </div>
+            </div>
+            <p class="text-sm text-gray-600">Date: 2023-10-22 | Time: 3:00 PM</p>
+            <span class="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full mt-2">Completed</span>
+          </div>
+          <div class="border p-4 rounded-lg card-hover">
+            <div class="flex items-center mb-2">
+              <img src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=40&h=40&fit=crop&crop=face" alt="Dr. David Kim" class="w-10 h-10 rounded-full mr-3">
+              <div>
+                <h3 class="font-semibold">Dr. David Kim</h3>
+                <span class="text-sm text-yellow-600 bg-yellow-100 px-2 py-1 rounded-full">Dermatology</span>
+              </div>
+            </div>
+            <p class="text-sm text-gray-600">Date: 2023-10-25 | Time: 9:00 AM</p>
+            <span class="inline-block bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full mt-2">Confirmed</span>
+          </div>
+          <div class="border p-4 rounded-lg card-hover">
+            <div class="flex items-center mb-2">
+              <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=40&h=40&fit=crop&crop=face" alt="Dr. Emily Chen" class="w-10 h-10 rounded-full mr-3">
+              <div>
+                <h3 class="font-semibold">Dr. Emily Chen</h3>
+                <span class="text-sm text-indigo-600 bg-indigo-100 px-2 py-1 rounded-full">Psychiatry</span>
+              </div>
+            </div>
+            <p class="text-sm text-gray-600">Date: 2023-10-28 | Time: 1:00 PM</p>
+            <span class="inline-block bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full mt-2">Pending</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Medicines Section -->
+      <div id="medicines" class="mb-8 bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up">
+        <h2 class="text-2xl font-semibold mb-4">My Medicines</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="border p-4 rounded card-hover">
+            <img src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=100&h=100&fit=crop" alt="Aspirin" class="w-16 h-16 mx-auto mb-2 rounded">
+            <h3 class="font-semibold">Aspirin</h3>
+            <p class="text-sm text-gray-600">Pain reliever</p>
+            <p class="text-green-600">In stock</p>
+            <button class="mt-2 bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 btn-glow">Order</button>
+          </div>
+          <div class="border p-4 rounded card-hover">
+            <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=100&h=100&fit=crop" alt="Ibuprofen" class="w-16 h-16 mx-auto mb-2 rounded">
+            <h3 class="font-semibold">Ibuprofen</h3>
+            <p class="text-sm text-gray-600">Anti-inflammatory</p>
+            <p class="text-green-600">In stock</p>
+            <button class="mt-2 bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 btn-glow">Order</button>
+          </div>
+          <div class="border p-4 rounded card-hover">
+            <img src="https://images.unsplash.com/photo-1550572017-edd951aa8ca9?w=100&h=100&fit=crop" alt="Paracetamol" class="w-16 h-16 mx-auto mb-2 rounded">
+            <h3 class="font-semibold">Paracetamol</h3>
+            <p class="text-sm text-gray-600">Fever reducer</p>
+            <p class="text-green-600">In stock</p>
+            <button class="mt-2 bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 btn-glow">Order</button>
+          </div>
+          <div class="border p-4 rounded card-hover">
+            <img src="https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=100&h=100&fit=crop" alt="Amoxicillin" class="w-16 h-16 mx-auto mb-2 rounded">
+            <h3 class="font-semibold">Amoxicillin</h3>
+            <p class="text-sm text-gray-600">Antibiotic</p>
+            <p class="text-green-600">In stock</p>
+            <button class="mt-2 bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 btn-glow">Order</button>
+          </div>
+          <div class="border p-4 rounded card-hover">
+            <img src="https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=100&h=100&fit=crop" alt="Vitamin D" class="w-16 h-16 mx-auto mb-2 rounded">
+            <h3 class="font-semibold">Vitamin D</h3>
+            <p class="text-sm text-gray-600">Supplement</p>
+            <p class="text-green-600">In stock</p>
+            <button class="mt-2 bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 btn-glow">Order</button>
+          </div>
+          <div class="border p-4 rounded card-hover">
+            <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=100&h=100&fit=crop" alt="Cough Syrup" class="w-16 h-16 mx-auto mb-2 rounded">
+            <h3 class="font-semibold">Cough Syrup</h3>
+            <p class="text-sm text-gray-600">Cough suppressant</p>
+            <p class="text-red-600">Out of stock</p>
+            <button class="mt-2 bg-gray-500 text-white px-3 py-1 rounded text-sm" disabled>Unavailable</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payments Section -->
+      <div id="payments" class="mb-8 bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up">
+        <h2 class="text-2xl font-semibold mb-4">Payment History</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b">
+                <th class="text-left py-2">Date</th>
+                <th class="text-left py-2">Service</th>
+                <th class="text-left py-2">Amount</th>
+                <th class="text-left py-2">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-b hover:bg-gray-50">
+                <td class="py-2">2023-10-15</td>
+                <td class="py-2">Cardiology Consultation</td>
+                <td class="py-2">$75</td>
+                <td class="py-2"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800"><i class="fas fa-check-circle mr-1"></i>Paid</span></td>
+              </tr>
+              <tr class="border-b hover:bg-gray-50">
+                <td class="py-2">2023-10-10</td>
+                <td class="py-2">Medicine Delivery</td>
+                <td class="py-2">$45</td>
+                <td class="py-2"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800"><i class="fas fa-check-circle mr-1"></i>Paid</span></td>
+              </tr>
+              <tr class="border-b hover:bg-gray-50">
+                <td class="py-2">2023-09-28</td>
+                <td class="py-2">Lab Tests</td>
+                <td class="py-2">$120</td>
+                <td class="py-2"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800"><i class="fas fa-clock mr-1"></i>Pending</span></td>
+              </tr>
+              <tr class="border-b hover:bg-gray-50">
+                <td class="py-2">2023-09-20</td>
+                <td class="py-2">Neurology Consultation</td>
+                <td class="py-2">$90</td>
+                <td class="py-2"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800"><i class="fas fa-check-circle mr-1"></i>Paid</span></td>
+              </tr>
+              <tr class="border-b hover:bg-gray-50">
+                <td class="py-2">2023-09-15</td>
+                <td class="py-2">Emergency Visit</td>
+                <td class="py-2">$150</td>
+                <td class="py-2"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800"><i class="fas fa-times-circle mr-1"></i>Failed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Analytics Section -->
+      <div id="analytics" class="mb-8 bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up">
+        <h2 class="text-2xl font-semibold mb-4">Health Analytics</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-6">
+          <div data-aos="zoom-in" data-aos-delay="100">
+            <h3 class="text-lg font-semibold mb-4">Health Trends</h3>
+            <canvas id="healthChart" width="400" height="200"></canvas>
+          </div>
+          <div data-aos="zoom-in" data-aos-delay="200">
+            <h3 class="text-lg font-semibold mb-4">Vital Signs Distribution</h3>
+            <canvas id="vitalPieChart" width="400" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Appointment Modal -->
+  <div id="appointment-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
+    <div class="bg-white p-8 rounded-lg w-full max-w-md">
+      <h3 class="text-xl font-bold mb-4">Book Appointment</h3>
+      <form id="appointment-form">
+        <select id="doctor-select" class="w-full mb-4 p-2 border rounded" required>
+          <!-- Doctors will be loaded here -->
+        </select>
+        <input type="date" id="appointment-date" class="w-full mb-4 p-2 border rounded" required>
+        <input type="time" id="appointment-time" class="w-full mb-4 p-2 border rounded" required>
+        <textarea id="appointment-reason" placeholder="Reason" class="w-full mb-4 p-2 border rounded" required></textarea>
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Book</button>
+        <button type="button" onclick="closeAppointmentModal()" class="ml-2 bg-gray-500 text-white px-4 py-2 rounded">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Home Medical Assistance Modal -->
+  <div id="home-medical-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg w-full max-w-5xl max-h-screen overflow-y-auto shadow-2xl">
+      <!-- Professional Header -->
+      <div class="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-6 rounded-t-lg">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <i class="fas fa-hospital text-3xl mr-3"></i>
+            <div>
+              <h3 class="text-2xl font-bold">E-Hospital Home Medical Services</h3>
+              <p class="text-sm opacity-90">Professional Healthcare at Your Doorstep</p>
+            </div>
+          </div>
+          <button onclick="closeHomeMedicalModal()" class="text-white hover:text-gray-200 text-2xl">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-8">
+        <div class="text-center mb-8">
+          <h4 class="text-xl font-semibold text-gray-800 mb-2">Comprehensive Home Healthcare Solutions</h4>
+          <p class="text-gray-600">Licensed professionals providing emergency care, routine checkups, and specialized nursing services in the comfort of your home.</p>
+        </div>
+
+        <!-- Why Choose Us -->
+        <div class="bg-gradient-to-r from-green-50 to-blue-50 p-6 rounded-lg mb-8">
+          <h5 class="text-lg font-semibold text-center mb-4">Why Choose E-Hospital Home Services?</h5>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
+            <div class="flex flex-col items-center">
+              <i class="fas fa-user-md text-2xl sm:text-3xl text-blue-500 mb-2"></i>
+              <span class="font-medium text-sm sm:text-base">Expert Doctors</span>
+              <div class="text-xs sm:text-sm text-gray-600 mt-1 space-y-1">
+                <p>Board-certified physicians</p>
+                <p>Avg. 10+ years experience</p>
+                <p>Specialized training in home care</p>
+              </div>
+            </div>
+            <div class="flex flex-col items-center">
+              <i class="fas fa-clock text-2xl sm:text-3xl text-green-500 mb-2"></i>
+              <span class="font-medium text-sm sm:text-base">24/7 Availability</span>
+              <span class="text-xs sm:text-sm text-gray-600">Round-the-clock care</span>
+            </div>
+            <div class="flex flex-col items-center">
+              <i class="fas fa-shield-alt text-2xl sm:text-3xl text-purple-500 mb-2"></i>
+              <span class="font-medium text-sm sm:text-base">Safe & Secure</span>
+              <span class="text-xs sm:text-sm text-gray-600">HIPAA compliant</span>
+            </div>
+            <div class="flex flex-col items-center">
+              <i class="fas fa-star text-2xl sm:text-3xl text-yellow-500 mb-2"></i>
+              <span class="font-medium text-sm sm:text-base">5-Star Rated</span>
+              <span class="text-xs sm:text-sm text-gray-600">Trusted by thousands</span>
+            </div>
+          </div>
+        </div>
+
+      <!-- Service Types -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-8">
+        <div class="bg-blue-50 p-4 sm:p-6 rounded-lg text-center hover:bg-blue-100 transition duration-300 border-l-4 border-blue-500">
+          <i class="fas fa-stethoscope text-2xl sm:text-3xl lg:text-4xl text-blue-500 mb-3 sm:mb-4"></i>
+          <h4 class="text-base sm:text-lg lg:text-xl font-semibold mb-2">Doctor Home Visit</h4>
+          <p class="text-xs sm:text-sm lg:text-base text-gray-600 mb-3 sm:mb-4">Licensed, board-certified physicians provide comprehensive medical consultations, diagnosis, and treatment at your doorstep. Includes full vital signs assessment, personalized prescriptions, follow-up care plans, and advanced diagnostics if needed. Our doctors bring portable equipment like ECG monitors and ultrasound devices for on-site evaluation.</p>
+          <div class="mb-3 sm:mb-4">
+            <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1 text-left">Select Specialty</label>
+            <select id="doctor-specialty" class="w-full p-2 border border-gray-300 rounded text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="updateDoctorSpecialty()">
+              <option value="">Choose a specialty</option>
+              <option value="general">General Medicine</option>
+              <option value="cardiology">Cardiology</option>
+              <option value="pediatrics">Pediatrics</option>
+              <option value="neurology">Neurology</option>
+              <option value="dermatology">Dermatology</option>
+            </select>
+          </div>
+          <ul class="text-left text-xs sm:text-sm text-gray-700 mb-3 sm:mb-4 space-y-1">
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Duration: 45-90 minutes</li>
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Cost: $80 - $200 (specialty-dependent)</li>
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Equipment: Stethoscope, BP monitor, ECG</li>
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Follow-up: Virtual consult included</li>
+          </ul>
+          <span class="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs sm:text-sm font-medium mb-2">Licensed & Verified</span>
+          <span class="inline-block bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs sm:text-sm font-medium">Available 24/7</span>
+          <button class="mt-2 sm:mt-3 w-full bg-blue-600 text-white py-1.5 sm:py-2 rounded-lg hover:bg-blue-700 transition duration-300 font-semibold text-sm sm:text-base" onclick="requestService('doctor')">Request Doctor</button>
+        </div>
+        <div class="bg-green-50 p-4 sm:p-6 rounded-lg text-center hover:bg-green-100 transition duration-300 border-l-4 border-green-500">
+          <i class="fas fa-user-nurse text-2xl sm:text-3xl lg:text-4xl text-green-500 mb-3 sm:mb-4"></i>
+          <h4 class="text-base sm:text-lg lg:text-xl font-semibold mb-2">Nursing Care</h4>
+          <p class="text-xs sm:text-sm lg:text-base text-gray-600 mb-3 sm:mb-4">Certified nurses offer specialized care including wound dressing, IV administration, medication management, and post-operative monitoring in the comfort of your home.</p>
+          <ul class="text-left text-xs sm:text-sm text-gray-700 mb-3 sm:mb-4 space-y-1">
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Duration: 30-90 minutes</li>
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Cost: $50 - $100</li>
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Services: Injections, Catheter care</li>
+          </ul>
+          <span class="inline-block bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs sm:text-sm font-medium">Available 24/7</span>
+          <button class="mt-2 sm:mt-3 w-full bg-green-600 text-white py-1.5 sm:py-2 rounded-lg hover:bg-green-700 transition duration-300 font-semibold text-sm sm:text-base" onclick="requestService('nurse')">Request Nurse</button>
+        </div>
+        <div class="bg-red-50 p-4 sm:p-6 rounded-lg text-center hover:bg-red-100 transition duration-300 border-l-4 border-red-500">
+          <i class="fas fa-first-aid text-2xl sm:text-3xl lg:text-4xl text-red-500 mb-3 sm:mb-4"></i>
+          <h4 class="text-base sm:text-lg lg:text-xl font-semibold mb-2">First Aid Response</h4>
+          <p class="text-xs sm:text-sm lg:text-base text-gray-600 mb-3 sm:mb-4">Rapid response team for immediate first aid, minor emergencies, CPR, and stabilization. Ideal for cuts, sprains, allergic reactions, or sudden illnesses.</p>
+          <ul class="text-left text-xs sm:text-sm text-gray-700 mb-3 sm:mb-4 space-y-1">
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Response Time: Within 30 minutes</li>
+            <li><i class="fas fa-check text-green-500 mr-2"></i>Cost: $60 - $120</li>
+            <li><i class="fas fa-check text-green-500 mr-2"></i>24/7 Emergency Support</li>
+          </ul>
+          <span class="inline-block bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs sm:text-sm font-medium">Emergency Priority</span>
+          <button class="mt-2 sm:mt-3 w-full bg-red-600 text-white py-1.5 sm:py-2 rounded-lg hover:bg-red-700 transition duration-300 font-semibold text-sm sm:text-base" onclick="requestService('first-aid')">Request First Aid</button>
+        </div>
+      </div>
+
+      <!-- Meet Our Doctors Section -->
+      <div class="mb-8 bg-white rounded-lg shadow-md overflow-hidden">
+        <h4 class="text-xl sm:text-2xl font-bold mb-4 p-6 bg-blue-50 text-center">Meet Our Expert Doctors</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-6">
+          <div class="text-center hover:shadow-lg transition duration-300 border border-gray-100 p-4 rounded-lg">
+            <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=100&h=100&fit=crop&crop=face" alt="Dr. John Smith" class="w-20 h-20 mx-auto rounded-full mb-3 shadow-md">
+            <h5 class="font-semibold text-sm sm:text-base">Dr. John Smith</h5>
+            <p class="text-xs sm:text-sm text-blue-600 mb-1">Cardiologist (MD, Board-Certified)</p>
+            <p class="text-xs text-gray-600 mb-2">15+ years experience in home cardiology care. Specializes in hypertension and ECG monitoring.</p>
+            <div class="flex justify-center mb-2">
+              <i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i>
+              <span class="text-xs text-gray-600 ml-1">4.9 (120 reviews)</span>
+            </div>
+            <button class="bg-blue-600 text-white px-3 py-1 rounded text-xs sm:text-sm hover:bg-blue-700 transition duration-300" onclick="selectDoctor('Dr. John Smith', 'Cardiology')">Book Dr. Smith</button>
+          </div>
+          <div class="text-center hover:shadow-lg transition duration-300 border border-gray-100 p-4 rounded-lg">
+            <img src="https://images.unsplash.com/photo-1594824476967-48c9d809b4e3?w=100&h=100&fit=crop&crop=face" alt="Dr. Emily Davis" class="w-20 h-20 mx-auto rounded-full mb-3 shadow-md">
+            <h5 class="font-semibold text-sm sm:text-base">Dr. Emily Davis</h5>
+            <p class="text-xs sm:text-sm text-green-600 mb-1">Pediatrician (MD, Fellowship-Trained)</p>
+            <p class="text-xs text-gray-600 mb-2">Expert in child wellness and vaccinations. 12 years serving families at home.</p>
+            <div class="flex justify-center mb-2">
+              <i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star-half-alt text-yellow-400 text-sm"></i>
+              <span class="text-xs text-gray-600 ml-1">4.8 (95 reviews)</span>
+            </div>
+            <button class="bg-green-600 text-white px-3 py-1 rounded text-xs sm:text-sm hover:bg-green-700 transition duration-300" onclick="selectDoctor('Dr. Emily Davis', 'Pediatrics')">Book Dr. Davis</button>
+          </div>
+          <div class="text-center hover:shadow-lg transition duration-300 border border-gray-100 p-4 rounded-lg">
+            <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=100&h=100&fit=crop&crop=face" alt="Dr. Michael Lee" class="w-20 h-20 mx-auto rounded-full mb-3 shadow-md">
+            <h5 class="font-semibold text-sm sm:text-base">Dr. Michael Lee</h5>
+            <p class="text-xs sm:text-sm text-purple-600 mb-1">Neurologist (MD, PhD)</p>
+            <p class="text-xs text-gray-600 mb-2">Specializes in migraine management and neurological assessments. 18 years experience.</p>
+            <div class="flex justify-center mb-2">
+              <i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i>
+              <span class="text-xs text-gray-600 ml-1">5.0 (150 reviews)</span>
+            </div>
+            <button class="bg-purple-600 text-white px-3 py-1 rounded text-xs sm:text-sm hover:bg-purple-700 transition duration-300" onclick="selectDoctor('Dr. Michael Lee', 'Neurology')">Book Dr. Lee</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Request Section -->
+      <div class="bg-gradient-to-r from-blue-500 to-blue-700 text-white p-6 rounded-lg mb-8">
+        <h4 class="text-2xl font-bold mb-4">Need Help Now?</h4>
+        <p class="mb-6">Request a medical professional to visit your home</p>
+        <button id="quick-request-btn" class="bg-white text-blue-600 px-8 py-4 rounded-full text-xl font-bold shadow-2xl hover:bg-blue-100 transform hover:scale-105 transition duration-300">
+          <i class="fas fa-user-md mr-2"></i>Request Home Visit
+        </button>
+      </div>
+
+      <!-- Find Nearby Professionals -->
+      <div class="mb-8">
+        <h4 class="text-xl sm:text-2xl font-bold mb-4">Find Medical Professionals Near You</h4>
+        <div class="bg-gray-50 p-4 sm:p-6 rounded-lg">
+          <div class="flex flex-col md:flex-row gap-4 mb-6">
+            <button id="get-location-btn" class="bg-blue-600 text-white px-4 sm:px-6 py-3 rounded-lg hover:bg-blue-700 transition duration-300 text-sm sm:text-base">
+              <i class="fas fa-map-marker-alt mr-2"></i>Get My Location
+            </button>
+            <select id="service-type" class="flex-1 px-3 sm:px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+              <option value="">Select Service Type</option>
+              <option value="doctor">Doctor</option>
+              <option value="nurse">Nurse</option>
+              <option value="first-aid">First Aid</option>
+            </select>
+            <button id="find-professionals-btn" class="bg-green-600 text-white px-4 sm:px-6 py-3 rounded-lg hover:bg-green-700 transition duration-300 text-sm sm:text-base">
+              <i class="fas fa-search mr-2"></i>Find Available
+            </button>
+          </div>
+          <div id="location-status" class="text-xs sm:text-sm text-gray-600 mb-4"></div>
+          <div id="professionals-results" class="space-y-4 max-h-64 overflow-y-auto">
+            <!-- Available professionals will be loaded here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Common Conditions We Handle -->
+      <div class="mb-8">
+        <h4 class="text-xl font-semibold text-center mb-4">Common Conditions We Handle</h4>
+        <p class="text-center text-gray-600 mb-6">Our licensed professionals are equipped to handle a wide range of medical needs at home, from routine checkups to emergency care. All services are provided by certified experts with proper equipment.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white p-3 sm:p-4 rounded-lg shadow-sm text-center hover:shadow-md transition duration-300 border border-gray-100">
+            <i class="fas fa-thermometer-half text-lg sm:text-xl text-red-500 mb-2"></i>
+            <h5 class="text-sm sm:text-base font-semibold mb-1">Fever & Flu</h5>
+            <p class="text-xs sm:text-sm text-gray-600">Temperature monitoring, hydration therapy, antiviral medications, symptom management for respiratory infections</p>
+          </div>
+          <div class="bg-white p-3 sm:p-4 rounded-lg shadow-sm text-center hover:shadow-md transition duration-300 border border-gray-100">
+            <i class="fas fa-band-aid text-lg sm:text-xl text-orange-500 mb-2"></i>
+            <h5 class="text-sm sm:text-base font-semibold mb-1">Wound Care</h5>
+            <p class="text-xs sm:text-sm text-gray-600">Cleaning, dressing changes, suture/staple removal, infection prevention, diabetic foot care</p>
+          </div>
+          <div class="bg-white p-3 sm:p-4 rounded-lg shadow-sm text-center hover:shadow-md transition duration-300 border border-gray-100">
+            <i class="fas fa-syringe text-lg sm:text-xl text-blue-500 mb-2"></i>
+            <h5 class="text-sm sm:text-base font-semibold mb-1">Injections & IV</h5>
+            <p class="text-xs sm:text-sm text-gray-600">Insulin administration, antibiotics, pain relief, hydration therapy, blood draws</p>
+          </div>
+          <div class="bg-white p-3 sm:p-4 rounded-lg shadow-sm text-center hover:shadow-md transition duration-300 border border-gray-100">
+            <i class="fas fa-heartbeat text-lg sm:text-xl text-green-500 mb-2"></i>
+            <h5 class="text-sm sm:text-base font-semibold mb-1">Vital Monitoring</h5>
+            <p class="text-xs sm:text-sm text-gray-600">Blood pressure, heart rate, oxygen saturation, temperature, respiratory rate assessments</p>
+          </div>
+          <div class="bg-white p-3 sm:p-4 rounded-lg shadow-sm text-center hover:shadow-md transition duration-300 border border-gray-100">
+            <i class="fas fa-pills text-lg sm:text-xl text-purple-500 mb-2"></i>
+            <h5 class="text-sm sm:text-base font-semibold mb-1">Medication Mgmt</h5>
+            <p class="text-xs sm:text-sm text-gray-600">Pill organization, dosage verification, adherence monitoring, side effect evaluation</p>
+          </div>
+          <div class="bg-white p-3 sm:p-4 rounded-lg shadow-sm text-center hover:shadow-md transition duration-300 border border-gray-100">
+            <i class="fas fa-lungs text-lg sm:text-xl text-indigo-500 mb-2"></i>
+            <h5 class="text-sm sm:text-base font-semibold mb-1">Respiratory Care</h5>
+            <p class="text-xs sm:text-sm text-gray-600">Nebulization, oxygen therapy, breathing exercises, COPD/asthma management</p>
+          </div>
+          <div class="bg-white p-3 sm:p-4 rounded-lg shadow-sm text-center hover:shadow-md transition duration-300 border border-gray-100">
+            <i class="fas fa-child text-lg sm:text-xl text-pink-500 mb-2"></i>
+            <h5 class="text-sm sm:text-base font-semibold mb-1">Pediatric Services</h5>
+            <p class="text-xs sm:text-sm text-gray-600">Fever reduction, vaccinations, growth assessments, common childhood illnesses</p>
+          </div>
+          <div class="bg-white p-3 sm:p-4 rounded-lg shadow-sm text-center hover:shadow-md transition duration-300 border border-gray-100">
+            <i class="fas fa-user-injured text-lg sm:text-xl text-yellow-500 mb-2"></i>
+            <h5 class="text-sm sm:text-base font-semibold mb-1">Minor Injuries</h5>
+            <p class="text-xs sm:text-sm text-gray-600">Sprains, cuts, bruises, basic first aid, splinting, wound irrigation</p>
+          </div>
+          <div class="bg-white p-3 sm:p-4 rounded-lg shadow-sm text-center hover:shadow-md transition duration-300 border border-gray-100">
+            <i class="fas fa-brain text-lg sm:text-xl text-teal-500 mb-2"></i>
+            <h5 class="text-sm sm:text-base font-semibold mb-1">Neurological Care</h5>
+            <p class="text-xs sm:text-sm text-gray-600">Headache management, seizure monitoring, stroke symptom assessment, neurological exams</p>
+          </div>
+          <div class="bg-white p-3 sm:p-4 rounded-lg shadow-sm text-center hover:shadow-md transition duration-300 border border-gray-100">
+            <i class="fas fa-stomach text-lg sm:text-xl text-rose-500 mb-2"></i>
+            <h5 class="text-sm sm:text-base font-semibold mb-1">GI Issues</h5>
+            <p class="text-xs sm:text-sm text-gray-600">Nausea/vomiting control, diarrhea management, abdominal assessments, hydration</p>
+          </div>
+          <div class="bg-white p-3 sm:p-4 rounded-lg shadow-sm text-center hover:shadow-md transition duration-300 border border-gray-100">
+            <i class="fas fa-user-graduate text-lg sm:text-xl text-lime-500 mb-2"></i>
+            <h5 class="text-sm sm:text-base font-semibold mb-1">Elderly Care</h5>
+            <p class="text-xs sm:text-sm text-gray-600">Mobility assistance, chronic condition monitoring, fall prevention, palliative support</p>
+          </div>
+          <div class="bg-white p-3 sm:p-4 rounded-lg shadow-sm text-center hover:shadow-md transition duration-300 border border-gray-100">
+            <i class="fas fa-eye text-lg sm:text-xl text-cyan-500 mb-2"></i>
+            <h5 class="text-sm sm:text-base font-semibold mb-1">Eye & Ear Care</h5>
+            <p class="text-xs sm:text-sm text-gray-600">Conjunctivitis treatment, ear irrigation, foreign body removal, basic vision/hearing checks</p>
+          </div>
+          <div class="bg-white p-3 sm:p-4 rounded-lg shadow-sm text-center hover:shadow-md transition duration-300 border border-gray-100">
+            <i class="fas fa-head-side-cough text-lg sm:text-xl text-gray-500 mb-2"></i>
+            <h5 class="text-sm sm:text-base font-semibold mb-1">Infections</h5>
+            <p class="text-xs sm:text-sm text-gray-600">Antibiotic administration, wound infection control, viral symptom relief, isolation guidance</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Home Visit Request Form -->
+      <div id="request-form-section" class="hidden">
+        <h4 class="text-2xl font-bold mb-4">Request Home Medical Visit</h4>
+        <form id="home-visit-form" class="bg-gray-50 p-6 rounded-lg">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Service Type</label>
+              <select id="visit-type" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                <option value="">Select service type</option>
+                <option value="doctor">Doctor Visit</option>
+                <option value="nurse">Nursing Care</option>
+                <option value="first-aid">First Aid</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Urgency Level</label>
+              <select id="visit-urgency" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="normal">Normal (within 2 hours)</option>
+                <option value="urgent">Urgent (within 1 hour)</option>
+                <option value="emergency">Emergency (within 30 mins)</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Symptoms/Condition</label>
+            <textarea id="visit-description" placeholder="Describe your symptoms or medical needs..." class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 h-24 resize-none" required></textarea>
+          </div>
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Your Location</label>
+            <div class="flex items-center">
+              <i class="fas fa-map-marker-alt text-blue-500 mr-2"></i>
+              <span id="modal-location-display" class="text-sm text-gray-600">Please get your location first</span>
+            </div>
+          </div>
+          <div class="mb-6 hidden" id="doctor-details-section">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Selected Doctor & Specialty</label>
+            <input type="hidden" id="selected-doctor" name="selectedDoctor">
+            <input type="hidden" id="selected-specialty" name="selectedSpecialty">
+            <div id="doctor-preview" class="p-3 bg-blue-50 rounded border text-sm text-gray-700"></div>
+          </div>
+          <div class="flex space-x-4">
+            <button type="submit" class="flex-1 bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-300 font-semibold">
+              <i class="fas fa-paper-plane mr-2"></i>Request Visit
+            </button>
+            <button type="button" onclick="closeHomeMedicalModal()" class="bg-gray-500 text-white py-3 px-4 rounded-lg hover:bg-gray-600 transition duration-300">
+              Cancel
+            </button>
+          </div>
+        </form>
+        <div id="visit-status" class="mt-4 text-sm hidden"></div>
+      </div>
+
+        <div id="visit-status" class="mt-4 text-sm hidden"></div>
+      </div>
+
+      <!-- Professional Footer -->
+      <div class="bg-gray-50 px-8 py-4 rounded-b-lg border-t">
+        <div class="flex flex-col md:flex-row justify-between items-center">
+          <div class="text-sm text-gray-600 mb-2 md:mb-0">
+            <i class="fas fa-shield-alt text-green-500 mr-1"></i>
+            Licensed & Insured | HIPAA Compliant
+          </div>
+          <div class="flex items-center space-x-4">
+            <div class="text-sm text-gray-600">
+              <i class="fas fa-phone text-blue-500 mr-1"></i>
+              Emergency: 911 | Support: 1-800-HEALTH
+            </div>
+            <div class="text-sm text-gray-600">
+              <i class="fas fa-envelope text-blue-500 mr-1"></i>
+              support@e-hospital.com
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    AOS.init();
+  </script>
+  <script>
+    // Appointments data
+    let appointments = [
+      {
+        doctor: 'Dr. John Doe',
+        specialty: 'Cardiology',
+        date: '2023-10-15',
+        time: '10:00 AM',
+        status: 'Confirmed'
+      },
+      {
+        doctor: 'Dr. Jane Smith',
+        specialty: 'Neurology',
+        date: '2023-10-18',
+        time: '2:00 PM',
+        status: 'Pending'
+      },
+      {
+        doctor: 'Dr. Mike Johnson',
+        specialty: 'Pediatrics',
+        date: '2023-10-20',
+        time: '11:00 AM',
+        status: 'Confirmed'
+      },
+      {
+        doctor: 'Dr. Sarah Lee',
+        specialty: 'Orthopedics',
+        date: '2023-10-22',
+        time: '3:00 PM',
+        status: 'Completed'
+      },
+      {
+        doctor: 'Dr. David Kim',
+        specialty: 'Dermatology',
+        date: '2023-10-25',
+        time: '9:00 AM',
+        status: 'Confirmed'
+      },
+      {
+        doctor: 'Dr. Emily Chen',
+        specialty: 'Psychiatry',
+        date: '2023-10-28',
+        time: '1:00 PM',
+        status: 'Pending'
+      }
+    ];
+
+    function renderAppointments() {
+      const list = document.getElementById('appointments-list');
+      list.innerHTML = appointments.map(apt => `
+        <div class="border p-4 rounded-lg card-hover">
+          <div class="flex items-center mb-2">
+            <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=40&h=40&fit=crop&crop=face" alt="${apt.doctor}" class="w-10 h-10 rounded-full mr-3">
+            <div>
+              <h3 class="font-semibold">${apt.doctor}</h3>
+              <span class="text-sm text-blue-600 bg-blue-100 px-2 py-1 rounded-full">${apt.specialty}</span>
+            </div>
+          </div>
+          <p class="text-sm text-gray-600">Date: ${apt.date} | Time: ${apt.time}</p>
+          <span class="inline-block bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full mt-2">${apt.status}</span>
+        </div>
+      `).join('');
+    }
+    // Notification dropdown toggle
+    document.getElementById('notificationBtn').addEventListener('click', () => {
+      document.getElementById('notificationDropdown').classList.toggle('hidden');
+    });
+
+    let currentLocation = null;
+
+    // Get current location
+    function getCurrentLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            currentLocation = {
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude
+            };
+            document.getElementById('location-display').textContent = `Lat: ${position.coords.latitude.toFixed(4)}, Lng: ${position.coords.longitude.toFixed(4)}`;
+          },
+          (error) => {
+            console.error('Error getting location:', error);
+            document.getElementById('location-display').textContent = 'Location unavailable. Please enable location services.';
+          }
+        );
+      } else {
+        document.getElementById('location-display').textContent = 'Geolocation not supported by this browser.';
+      }
+    }
+
+    // Home Medical Assistance Modal Functions
+    function openHomeMedicalModal() {
+      document.getElementById('home-medical-modal').classList.remove('hidden');
+      getUserLocation();
+    }
+
+    // Pre-fill from home page booking
+    function prefillFromHomePage() {
+      const selectedDoctor = localStorage.getItem('selectedAppointmentDoctor');
+      const selectedSpecialty = localStorage.getItem('selectedAppointmentSpecialty');
+      if (selectedDoctor && selectedSpecialty) {
+        // Pre-fill appointment modal
+        showAppointmentModal();
+        document.getElementById('doctor-select').value = selectedDoctor;
+        // Clear storage after use
+        localStorage.removeItem('selectedAppointmentDoctor');
+        localStorage.removeItem('selectedAppointmentSpecialty');
+      }
+    }
+
+    function closeHomeMedicalModal() {
+      document.getElementById('home-medical-modal').classList.add('hidden');
+      document.getElementById('request-form-section').classList.add('hidden');
+      document.getElementById('home-visit-form').reset();
+      document.getElementById('visit-status').classList.add('hidden');
+      document.getElementById('doctor-details-section').classList.add('hidden');
+      document.getElementById('doctor-specialty').value = '';
+      document.getElementById('selected-doctor').value = '';
+      document.getElementById('selected-specialty').value = '';
+      // Clear any remaining storage
+      localStorage.removeItem('selectedDoctor');
+      localStorage.removeItem('selectedSpecialty');
+    }
+
+    // Request service type
+    function requestService(type) {
+      document.getElementById('visit-type').value = type;
+      if (type === 'doctor') {
+        // Scroll to specialty selector if needed
+        document.getElementById('doctor-specialty').scrollIntoView({ behavior: 'smooth' });
+      }
+      document.getElementById('request-form-section').classList.remove('hidden');
+      document.getElementById('visit-description').focus();
+    }
+
+    // Home Medical Variables
+    let userLocation = null;
+
+    // Get user location
+    function getUserLocation() {
+      if (!navigator.geolocation) {
+        document.getElementById('location-status').textContent = 'Geolocation is not supported by this browser.';
+        document.getElementById('modal-location-display').textContent = 'Geolocation not supported';
+        return;
+      }
+
+      document.getElementById('location-status').textContent = 'Getting your location...';
+      document.getElementById('modal-location-display').textContent = 'Getting location...';
+      document.getElementById('get-location-btn').disabled = true;
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          userLocation = {
+            lat: position.coords.latitude,
+            lng: position.coords.longitude
+          };
+          document.getElementById('location-status').textContent = `Location found: ${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)}`;
+          document.getElementById('modal-location-display').textContent = `Lat: ${userLocation.lat.toFixed(4)}, Lng: ${userLocation.lng.toFixed(4)}`;
+          document.getElementById('get-location-btn').disabled = false;
+        },
+        (error) => {
+          document.getElementById('location-status').textContent = 'Error getting location: ' + error.message;
+          document.getElementById('modal-location-display').textContent = 'Location unavailable';
+          document.getElementById('get-location-btn').disabled = false;
+        }
+      );
+    }
+
+    // Find available professionals - Mock implementation
+    function findAvailableProfessionals() {
+      if (!userLocation) {
+        alert('Please get your location first');
+        return;
+      }
+
+      const type = document.getElementById('service-type').value;
+      if (!type) {
+        alert('Please select a service type');
+        return;
+      }
+
+      // Mock dummy professionals for frontend-only implementation
+      const mockProfessionals = [
+        { id: '1', name: 'Dr. John Smith', address: '123 Main St, New York, NY', distance: '1.2 miles', phone: '+1-234-567-8901' },
+        { id: '2', name: 'Nurse Emily Davis', address: '456 Oak Ave, New York, NY', distance: '0.8 miles', phone: '+1-234-567-8902' },
+        { id: '3', name: 'Paramedic Mike Johnson', address: '789 Pine Rd, New York, NY', distance: '2.1 miles', phone: '+1-234-567-8903' }
+      ];
+
+      const resultsDiv = document.getElementById('professionals-results');
+      resultsDiv.innerHTML = mockProfessionals.map(prof => `
+        <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition duration-300">
+          <div class="flex justify-between items-start">
+            <div class="flex items-center">
+              <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=50&h=50&fit=crop&crop=face" alt="${prof.name}" class="w-12 h-12 rounded-full mr-3">
+              <div>
+                <h3 class="font-semibold text-lg">${prof.name}</h3>
+                <p class="text-gray-600 text-sm">${prof.address}</p>
+                <p class="text-green-600 font-medium">${prof.distance}</p>
+                <p class="text-blue-600 text-sm">Available now</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <button onclick="requestProfessional('${prof.id}', '${prof.name}')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-300 mb-2">
+                <i class="fas fa-calendar-check mr-2"></i>Book Visit
+              </button>
+              <a href="tel:${prof.phone}" class="block text-center bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-300">
+                <i class="fas fa-phone mr-2"></i>Call
+              </a>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Update doctor specialty
+    function updateDoctorSpecialty() {
+      const specialty = document.getElementById('doctor-specialty').value;
+      if (specialty) {
+        document.getElementById('selected-specialty').value = specialty;
+        // Update preview in form if open
+        if (!document.getElementById('doctor-details-section').classList.contains('hidden')) {
+          const doctorName = document.getElementById('selected-doctor').value;
+          document.getElementById('doctor-preview').innerHTML = `
+            <strong>Doctor:</strong> ${doctorName || 'Selected Doctor'}<br>
+            <strong>Specialty:</strong> ${specialty.charAt(0).toUpperCase() + specialty.slice(1).replace(/([A-Z])/g, ' $1')}
+          `;
+        }
+      }
+    }
+
+    // Select doctor from profiles or search
+    function selectDoctor(doctorName, specialty) {
+      document.getElementById('selected-doctor').value = doctorName;
+      document.getElementById('selected-specialty').value = specialty;
+      document.getElementById('visit-type').value = 'doctor';
+      document.getElementById('doctor-specialty').value = specialty.toLowerCase();
+      updateDoctorSpecialty(); // Ensure preview updates
+      document.getElementById('doctor-details-section').classList.remove('hidden');
+      document.getElementById('request-form-section').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('visit-description').focus();
+    }
+
+    // Request specific professional (legacy, now uses selectDoctor)
+    function requestProfessional(profId, profName) {
+      selectDoctor(profName, 'General Medicine'); // Default specialty if not specified
+    }
+
+    // Quick request button
+    document.getElementById('quick-request-btn').addEventListener('click', () => {
+      if (!userLocation) {
+        alert('Please get your location first by clicking "Get My Location"');
+        return;
+      }
+      requestService('doctor'); // Default to doctor for quick request
+    });
+
+    // Home visit form submission - Mock implementation
+    document.getElementById('home-visit-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (!userLocation) {
+        alert('Please get your location first');
+        return;
+      }
+
+      if (!document.getElementById('visit-type').value) {
+        alert('Please select a service type');
+        return;
+      }
+
+      const formData = {
+        type: document.getElementById('visit-type').value,
+        description: document.getElementById('visit-description').value,
+        location: `${userLocation.lat},${userLocation.lng}`,
+        urgency: document.getElementById('visit-urgency').value || 'normal',
+        doctor: document.getElementById('selected-doctor').value || 'General Physician',
+        specialty: document.getElementById('selected-specialty').value || 'general'
+      };
+
+      const visitStatus = document.getElementById('visit-status');
+      visitStatus.classList.remove('hidden');
+      visitStatus.innerHTML = '<div class="text-blue-600"><i class="fas fa-spinner fa-spin mr-2"></i>Requesting home visit...</div>';
+
+      // Mock successful request
+      setTimeout(() => {
+        let doctorInfo = '';
+        if (formData.doctor && formData.specialty !== 'general') {
+          doctorInfo = `<br><small>Assigned: ${formData.doctor} (${formData.specialty.charAt(0).toUpperCase() + formData.specialty.slice(1)})</small>`;
+        }
+        visitStatus.innerHTML = `
+          <div class="text-green-600">
+            <i class="fas fa-check-circle mr-2"></i>Home visit requested successfully!
+            <br><small>Request ID: DEMO-${Date.now()}</small>
+            <br><small>Service: ${formData.type.charAt(0).toUpperCase() + formData.type.slice(1)}${doctorInfo}</small>
+            <br><small>Estimated arrival: ${formData.urgency === 'emergency' ? '30 minutes' : formData.urgency === 'urgent' ? '1 hour' : '2 hours'}</small>
+            <br><small>You will receive a call shortly to confirm details.</small>
+          </div>
+        `;
+        setTimeout(() => {
+          closeHomeMedicalModal();
+        }, 5000);
+      }, 2000);
+    });
+
+    // Event listeners
+    document.getElementById('get-location-btn').addEventListener('click', getUserLocation);
+    document.getElementById('find-professionals-btn').addEventListener('click', findAvailableProfessionals);
+
+    // Home Medical Button
+    document.getElementById('homeMedicalBtn').addEventListener('click', openHomeMedicalModal);
+
+    // Appointment Modal Functions
+    function showAppointmentModal() {
+      document.getElementById('appointment-modal').classList.remove('hidden');
+      // Populate doctor select if not already
+      const doctorSelect = document.getElementById('doctor-select');
+      if (doctorSelect.options.length === 1) { // Only the placeholder
+        const doctors = [
+          { name: 'Dr. John Doe', specialty: 'Cardiology' },
+          { name: 'Dr. Jane Smith', specialty: 'Neurology' },
+          { name: 'Dr. Mike Johnson', specialty: 'Pediatrics' },
+          { name: 'Dr. Sarah Lee', specialty: 'Orthopedics' },
+          { name: 'Dr. David Kim', specialty: 'Dermatology' },
+          { name: 'Dr. Emily Chen', specialty: 'Psychiatry' }
+        ];
+        doctors.forEach(doctor => {
+          const option = document.createElement('option');
+          option.value = doctor.name;
+          option.textContent = `${doctor.name} - ${doctor.specialty}`;
+          doctorSelect.appendChild(option);
+        });
+      }
+    }
+
+    function closeAppointmentModal() {
+      document.getElementById('appointment-modal').classList.add('hidden');
+      document.getElementById('appointment-form').reset();
+    }
+
+    // Appointment form submission
+    document.getElementById('appointment-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const doctorSelect = document.getElementById('doctor-select');
+      const doctor = doctorSelect.value;
+      const specialty = doctorSelect.options[doctorSelect.selectedIndex].text.split(' - ')[1] || 'General';
+      const date = document.getElementById('appointment-date').value;
+      const time = document.getElementById('appointment-time').value;
+      const reason = document.getElementById('appointment-reason').value;
+      // Add to appointments list
+      appointments.push({
+        doctor: doctor,
+        specialty: specialty,
+        date: date,
+        time: time,
+        status: 'Confirmed'
+      });
+      renderAppointments(); // Update the list with doctor name showing
+      // Mock booking
+      alert(`Appointment booked with ${doctor} on ${date} at ${time}. Reason: ${reason}`);
+      closeAppointmentModal();
+    });
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAppointments(); // Render appointments list with doctor names
+      prefillFromHomePage(); // Check for home page booking
+      if (document.getElementById('doctor-specialty')) {
+        document.getElementById('doctor-specialty').addEventListener('change', updateDoctorSpecialty);
+      }
+    });
+
+    // Close modal when clicking outside
+    document.getElementById('home-medical-modal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('home-medical-modal')) {
+        closeHomeMedicalModal();
+      }
+    });
+
+    // Health Chart
+    const healthCtx = document.getElementById('healthChart').getContext('2d');
+    const healthChart = new Chart(healthCtx, {
+      type: 'line',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        datasets: [{
+          label: 'Blood Pressure',
+          data: [120, 118, 122, 119, 121, 117],
+          borderColor: 'rgb(59, 130, 246)',
+          backgroundColor: 'rgba(59, 130, 246, 0.1)',
+          tension: 0.4
+        }, {
+          label: 'Heart Rate',
+          data: [72, 75, 70, 73, 71, 74],
+          borderColor: 'rgb(16, 185, 129)',
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'top',
+          }
+        }
+      }
+    });
+
+    // Vital Signs Pie Chart
+    const vitalCtx = document.getElementById('vitalPieChart').getContext('2d');
+    const vitalPieChart = new Chart(vitalCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Normal', 'Slightly Elevated', 'Optimal'],
+        datasets: [{
+          data: [60, 25, 15],
+          backgroundColor: [
+            'rgba(16, 185, 129, 0.8)',
+            'rgba(245, 158, 11, 0.8)',
+            'rgba(59, 130, 246, 0.8)'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'bottom',
+          }
+        }
+      }
+    });
+  </script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

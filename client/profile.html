@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile Dashboard - E-Hospital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+  <style>
+    .animate-fade-in { animation: fadeIn 1s ease-in; }
+    .animate-slide-up { animation: slideUp 1s ease-out; }
+    .animate-bounce-in { animation: bounceIn 1s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes bounceIn { 0% { transform: scale(0.3); opacity: 0; } 50% { transform: scale(1.05); } 70% { transform: scale(0.9); } 100% { transform: scale(1); opacity: 1; } }
+    .profile-cover {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      height: 200px;
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <div class="min-h-screen">
+    <!-- Cover Photo -->
+    <div class="profile-cover relative">
+      <div class="absolute inset-0 bg-black bg-opacity-30"></div>
+      <div class="absolute bottom-4 left-4 text-white">
+        <h1 class="text-3xl font-bold">Profile Dashboard</h1>
+        <p class="text-lg">Manage your personal information and settings</p>
+      </div>
+      <a href="dashboard.html" class="absolute top-4 left-4 text-white hover:text-gray-200 transition duration-300">
+        <i class="fas fa-arrow-left text-xl"></i> Back to Dashboard
+      </a>
+    </div>
+
+    <div class="flex">
+      <!-- Sidebar -->
+      <div class="w-64 bg-white h-screen shadow-lg animate-slide-up">
+        <div class="p-6">
+          <div class="text-center">
+            <img id="profileImg" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" alt="Profile Photo" class="w-24 h-24 rounded-full mx-auto mb-4 shadow-lg border-4 border-white">
+            <h2 id="profileName" class="text-xl font-bold text-gray-800">Loading...</h2>
+            <p id="profileRole" class="text-gray-600">Loading...</p>
+          </div>
+        </div>
+        <nav class="mt-4">
+          <a href="#personal" class="block py-3 px-6 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition duration-300 border-l-4 border-transparent hover:border-blue-600">
+            <i class="fas fa-user mr-3"></i> Personal Info
+          </a>
+          <a href="#medical" class="block py-3 px-6 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition duration-300 border-l-4 border-transparent hover:border-blue-600">
+            <i class="fas fa-heartbeat mr-3"></i> Medical History
+          </a>
+          <a href="#security" class="block py-3 px-6 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition duration-300 border-l-4 border-transparent hover:border-blue-600">
+            <i class="fas fa-shield-alt mr-3"></i> Security
+          </a>
+          <a href="#activity" class="block py-3 px-6 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition duration-300 border-l-4 border-transparent hover:border-blue-600">
+            <i class="fas fa-history mr-3"></i> Recent Activity
+          </a>
+        </nav>
+      </div>
+
+      <!-- Main Content -->
+      <div class="flex-1 p-8">
+        <!-- Profile Completion -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8 animate-bounce-in" data-aos="fade-up">
+          <h3 class="text-lg font-semibold mb-4 text-gray-800">Profile Completion</h3>
+          <div class="w-full bg-gray-200 rounded-full h-4 mb-2">
+            <div id="completionBar" class="bg-blue-600 h-4 rounded-full" style="width: 0%"></div>
+          </div>
+          <p id="completionText" class="text-sm text-gray-600">Loading...</p>
+        </div>
+
+        <!-- Profile Picture Upload Section -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8 animate-bounce-in" data-aos="fade-up">
+          <h3 class="text-lg font-semibold mb-4 text-gray-800">Profile Picture</h3>
+          <div class="flex items-center space-x-4">
+            <img id="currentProfileImg" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" alt="Profile Photo" class="w-24 h-24 rounded-full shadow-lg border-4 border-white">
+            <div>
+              <label class="block text-gray-700 font-semibold mb-2">Upload New Picture</label>
+              <input type="file" id="profilePicUpload" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <button id="uploadProfilePicBtn" class="mt-2 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300">
+                <i class="fas fa-upload mr-2"></i> Upload
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Personal Information Section -->
+        <div id="personal" class="bg-white rounded-lg shadow-md p-6 mb-8 animate-slide-up" data-aos="fade-up">
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-semibold text-gray-800">Personal Information</h3>
+            <button id="editBtn" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300 btn-glow">
+              <i class="fas fa-edit mr-2"></i> Edit
+            </button>
+          </div>
+          <form id="profileForm" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Profile Picture</label>
+                <input type="file" id="profilePic" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus">
+                <p class="text-sm text-gray-500 mt-1">Upload a new profile picture (optional)</p>
+              </div>
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Full Name</label>
+                <input type="text" id="name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus" required>
+              </div>
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Email</label>
+                <input type="email" id="email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus" required>
+              </div>
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Phone</label>
+                <input type="tel" id="phone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus">
+              </div>
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Date of Birth</label>
+                <input type="date" id="dateOfBirth" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus">
+              </div>
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Address</label>
+                <textarea id="address" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus"></textarea>
+              </div>
+            </div>
+            <div class="flex justify-end space-x-4">
+              <button type="submit" class="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700 transition duration-300 btn-glow">
+                <i class="fas fa-save mr-2"></i> Save Changes
+              </button>
+              <button type="button" id="cancelBtn" class="bg-gray-500 text-white px-6 py-2 rounded-md hover:bg-gray-600 transition duration-300">
+                Cancel
+              </button>
+            </div>
+          </form>
+
+          <!-- View Mode -->
+          <div id="viewMode" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-4">
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Full Name</label>
+                <p id="viewName" class="text-gray-800 bg-gray-50 p-3 rounded-lg border">Loading...</p>
+              </div>
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Email</label>
+                <p id="viewEmail" class="text-gray-800 bg-gray-50 p-3 rounded-lg border">Loading...</p>
+              </div>
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Phone</label>
+                <p id="viewPhone" class="text-gray-800 bg-gray-50 p-3 rounded-lg border">Not provided</p>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Date of Birth</label>
+                <p id="viewDOB" class="text-gray-800 bg-gray-50 p-3 rounded-lg border">Not provided</p>
+              </div>
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Address</label>
+                <p id="viewAddress" class="text-gray-800 bg-gray-50 p-3 rounded-lg border">Not provided</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edit Mode -->
+          <form id="profileForm" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Profile Picture</label>
+                <input type="file" id="profilePic" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus">
+                <p class="text-sm text-gray-500 mt-1">Upload a new profile picture (optional)</p>
+              </div>
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Full Name</label>
+                <input type="text" id="name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus" required>
+              </div>
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Email</label>
+                <input type="email" id="email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus" required>
+              </div>
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Phone</label>
+                <input type="tel" id="phone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus">
+              </div>
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Date of Birth</label>
+                <input type="date" id="dateOfBirth" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus">
+              </div>
+              <div>
+                <label class="block text-gray-700 font-semibold mb-2">Address</label>
+                <textarea id="address" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus"></textarea>
+              </div>
+            </div>
+            <div class="flex justify-end space-x-4">
+              <button type="submit" class="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700 transition duration-300 btn-glow">
+                <i class="fas fa-save mr-2"></i> Save Changes
+              </button>
+              <button type="button" id="cancelBtn" class="bg-gray-500 text-white px-6 py-2 rounded-md hover:bg-gray-600 transition duration-300">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Medical History Section -->
+        <div id="medical" class="bg-white rounded-lg shadow-md p-6 mb-8 animate-slide-up" data-aos="fade-up" data-aos-delay="100">
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-semibold text-gray-800">Medical History</h3>
+            <button id="editMedicalBtn" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300 btn-glow">
+              <i class="fas fa-edit mr-2"></i> Edit
+            </button>
+          </div>
+
+          <!-- View Medical History -->
+          <div id="viewMedicalMode" class="space-y-4">
+            <div>
+              <label class="block text-gray-700 font-semibold mb-2">Conditions & History</label>
+              <ul id="viewMedicalHistory" class="bg-gray-50 p-4 rounded-lg border space-y-2">
+                <li class="text-gray-600 italic">No medical history provided</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Edit Medical History -->
+          <form id="medicalForm" class="hidden space-y-4">
+            <div>
+              <label class="block text-gray-700 font-semibold mb-2">Medical History (comma-separated)</label>
+              <textarea id="medicalHistory" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus" placeholder="e.g., Hypertension, Diabetes, Allergies"></textarea>
+            </div>
+            <div class="flex justify-end space-x-4">
+              <button type="submit" class="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700 transition duration-300 btn-glow">
+                <i class="fas fa-save mr-2"></i> Save Changes
+              </button>
+              <button type="button" id="cancelMedicalBtn" class="bg-gray-500 text-white px-6 py-2 rounded-md hover:bg-gray-600 transition duration-300">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Security Section -->
+        <div id="security" class="bg-white rounded-lg shadow-md p-6 mb-8 animate-slide-up" data-aos="fade-up" data-aos-delay="200">
+          <h3 class="text-xl font-semibold text-gray-800 mb-6">Security Settings</h3>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-gray-700 font-semibold mb-2">Change Password</label>
+              <input type="password" id="newPassword" placeholder="New Password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus mb-2">
+              <input type="password" id="confirmPassword" placeholder="Confirm New Password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus">
+              <button id="changePasswordBtn" class="mt-2 bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition duration-300 btn-glow">
+                <i class="fas fa-key mr-2"></i> Change Password
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity Section -->
+        <div id="activity" class="bg-white rounded-lg shadow-md p-6 animate-slide-up" data-aos="fade-up" data-aos-delay="300">
+          <h3 class="text-xl font-semibold text-gray-800 mb-6">Recent Activity</h3>
+          <div class="space-y-4">
+            <div class="flex items-center p-4 bg-gray-50 rounded-lg">
+              <i class="fas fa-calendar-check text-blue-500 mr-4"></i>
+              <div>
+                <p class="text-gray-800 font-semibold">Appointment booked</p>
+                <p class="text-gray-600 text-sm">Cardiology consultation on 2023-10-15</p>
+              </div>
+              <span class="ml-auto text-sm text-gray-500">2 days ago</span>
+            </div>
+            <div class="flex items-center p-4 bg-gray-50 rounded-lg">
+              <i class="fas fa-pills text-green-500 mr-4"></i>
+              <div>
+                <p class="text-gray-800 font-semibold">Medicine ordered</p>
+                <p class="text-gray-600 text-sm">Aspirin prescription filled</p>
+              </div>
+              <span class="ml-auto text-sm text-gray-500">1 week ago</span>
+            </div>
+            <div class="flex items-center p-4 bg-gray-50 rounded-lg">
+              <i class="fas fa-user-edit text-purple-500 mr-4"></i>
+              <div>
+                <p class="text-gray-800 font-semibold">Profile updated</p>
+                <p class="text-gray-600 text-sm">Personal information modified</p>
+              </div>
+              <span class="ml-auto text-sm text-gray-500">2 weeks ago</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    AOS.init();
+  </script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

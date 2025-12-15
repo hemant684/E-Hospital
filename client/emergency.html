@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Home Medical Assistance - E-Hospital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+  />
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+</head>
+<body class="bg-gray-50">
+  <!-- Header -->
+  <header class="bg-blue-600 text-white shadow-md">
+    <div
+      class="container mx-auto px-4 py-4 flex justify-between items-center"
+    >
+      <div class="flex items-center space-x-2">
+        <i class="fas fa-home text-2xl"></i>
+        <div class="text-2xl font-bold">Home Medical Assistance</div>
+      </div>
+      <nav class="hidden md:flex space-x-6">
+        <a href="dashboard.html" class="hover:text-blue-200 transition duration-300"
+          >Dashboard</a
+        >
+        <a href="index.html" class="hover:text-blue-200 transition duration-300"
+          >Home</a
+        >
+        <a href="#" onclick="logout()" class="hover:text-blue-200 transition duration-300"
+          >Logout</a
+        >
+      </nav>
+    </div>
+  </header>
+
+  <!-- Service Banner -->
+  <div class="bg-blue-100 border-l-4 border-blue-500 p-4">
+    <div class="flex items-center">
+      <i class="fas fa-user-md text-blue-500 text-xl mr-3"></i>
+      <div>
+        <p class="text-blue-700 font-semibold">Home Medical Assistance</p>
+        <p class="text-blue-600 text-sm">
+          Get first aid and medical care at home from nearby doctors and nurses
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Request Section -->
+  <section
+    class="py-12 bg-gradient-to-r from-blue-500 to-blue-700 text-white"
+  >
+    <div class="container mx-auto px-4 text-center">
+      <h1
+        class="text-4xl md:text-6xl font-bold mb-4"
+        data-aos="fade-up"
+        >Need Medical Help at Home?</h1
+      >
+      <p
+        class="text-xl mb-8"
+        data-aos="fade-up"
+        data-aos-delay="200"
+      >
+        Request a doctor or nurse visit for first aid and medical assistance
+      </p>
+
+      <!-- Quick Request Button -->
+      <button
+        id="quick-request-btn"
+        class="bg-white text-blue-600 px-12 py-6 rounded-full text-2xl font-bold shadow-2xl hover:bg-blue-100 transform hover:scale-105 transition duration-300"
+        data-aos="zoom-in"
+        data-aos-delay="400"
+        aria-label="Request Home Visit"
+        aria-busy="false"
+        aria-live="polite"
+        aria-controls="request-status"
+        aria-describedby="request-status"
+      >
+        <i class="fas fa-user-md mr-2"></i>Request Home Visit
+      </button>
+
+      <div
+        id="request-status"
+        class="mt-6 text-lg font-semibold hidden"
+        role="alert"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        <div class="animate-pulse">Finding available medical professionals...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Service Types -->
+  <section class="py-16">
+    <div class="container mx-auto px-4">
+      <h2
+        class="text-3xl font-bold text-center mb-12"
+        data-aos="fade-up"
+      >
+        Our Home Medical Services
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div
+          class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition duration-300 text-center"
+          data-aos="fade-up"
+        >
+          <i
+            class="fas fa-stethoscope text-4xl text-blue-500 mb-4"
+            aria-hidden="true"
+          ></i>
+          <h3 class="text-xl font-semibold mb-2">Doctor Home Visit</h3>
+          <p class="text-gray-600 mb-4">
+            Licensed physicians for comprehensive medical care at your doorstep
+          </p>
+          <span
+            class="inline-block bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm mb-4"
+            >Available 24/7</span
+          >
+          <button onclick="bookService('doctor')" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition duration-300">
+            <i class="fas fa-calendar-check mr-2"></i>Book Now
+          </button>
+        </div>
+        <div
+          class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition duration-300 text-center"
+          data-aos="fade-up"
+          data-aos-delay="100"
+        >
+          <i
+            class="fas fa-user-nurse text-4xl text-green-500 mb-4"
+            aria-hidden="true"
+          ></i>
+          <h3 class="text-xl font-semibold mb-2">Nursing Care</h3>
+          <p class="text-gray-600 mb-4">
+            Professional nurses for wound care, injections, and health monitoring
+          </p>
+          <span
+            class="inline-block bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm mb-4"
+            >Available 24/7</span
+          >
+          <button onclick="bookService('nurse')" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition duration-300">
+            <i class="fas fa-calendar-check mr-2"></i>Book Now
+          </button>
+        </div>
+        <div
+          class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition duration-300 text-center"
+          data-aos="fade-up"
+          data-aos-delay="200"
+        >
+          <i
+            class="fas fa-first-aid text-4xl text-red-500 mb-4"
+            aria-hidden="true"
+          ></i>
+          <h3 class="text-xl font-semibold mb-2">First Aid Response</h3>
+          <p class="text-gray-600 mb-4">
+            Immediate first aid assistance for minor injuries and illnesses
+          </p>
+          <span
+            class="inline-block bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm mb-4"
+            >Within 30 mins</span
+          >
+          <button onclick="bookService('first-aid')" class="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition duration-300">
+            <i class="fas fa-calendar-check mr-2"></i>Book Now
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Find Nearby Professionals -->
+  <section class="py-16 bg-gray-100">
+    <div class="container mx-auto px-4">
+      <h2
+        class="text-3xl font-bold text-center mb-12"
+        data-aos="fade-up"
+      >
+        Find Medical Professionals Near You
+      </h2>
+      <div class="max-w-4xl mx-auto">
+        <div class="bg-white p-6 rounded-lg shadow-md">
+          <div class="flex flex-col md:flex-row gap-4 mb-6">
+            <button
+              id="get-location-btn"
+              class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition duration-300"
+              aria-label="Get My Location"
+            >
+              <i class="fas fa-map-marker-alt mr-2"></i>Get My Location
+            </button>
+            <select
+              id="service-type"
+              class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              aria-label="Select Service Type"
+            >
+              <option value="">Select Service Type</option>
+              <option value="doctor">Doctor</option>
+              <option value="nurse">Nurse</option>
+              <option value="first-aid">First Aid</option>
+            </select>
+            <button
+              id="find-professionals-btn"
+              class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition duration-300"
+              aria-label="Find Available Professionals"
+            >
+              <i class="fas fa-search mr-2"></i>Find Available
+            </button>
+          </div>
+          <div
+            id="location-status"
+            class="text-sm text-gray-600 mb-4"
+            aria-live="polite"
+          ></div>
+          <div id="professionals-results" class="space-y-4" role="region" aria-live="polite">
+            <!-- Available professionals will be loaded here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Common Conditions -->
+  <section class="py-16">
+    <div class="container mx-auto px-4">
+      <h2
+        class="text-3xl font-bold text-center mb-12"
+        data-aos="fade-up"
+      >
+        Common Conditions We Handle
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div
+          class="bg-white p-4 rounded-lg shadow-md hover:shadow-lg transition duration-300"
+          data-aos="fade-up"
+        >
+          <i
+            class="fas fa-thermometer-half text-2xl text-red-500 mb-2"
+            aria-hidden="true"
+          ></i>
+          <h3 class="font-semibold">Fever & Flu</h3>
+          <p class="text-sm text-gray-600 mb-4">
+            Temperature monitoring, medication, and care
+          </p>
+          <button onclick="bookCondition('fever')" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition duration-300 text-sm">
+            <i class="fas fa-user-md mr-1"></i>Get Help
+          </button>
+        </div>
+        <div
+          class="bg-white p-4 rounded-lg shadow-md hover:shadow-lg transition duration-300"
+          data-aos="fade-up"
+          data-aos-delay="100"
+        >
+          <i
+            class="fas fa-band-aid text-2xl text-orange-500 mb-2"
+            aria-hidden="true"
+          ></i>
+          <h3 class="font-semibold">Wound Care</h3>
+          <p class="text-sm text-gray-600 mb-4">
+            Dressing changes, cleaning, and healing support
+          </p>
+          <button onclick="bookCondition('wound')" class="bg-orange-600 text-white px-4 py-2 rounded-lg hover:bg-orange-700 transition duration-300 text-sm">
+            <i class="fas fa-user-md mr-1"></i>Get Help
+          </button>
+        </div>
+        <div
+          class="bg-white p-4 rounded-lg shadow-md hover:shadow-lg transition duration-300"
+          data-aos="fade-up"
+          data-aos-delay="200"
+        >
+          <i
+            class="fas fa-syringe text-2xl text-blue-500 mb-2"
+            aria-hidden="true"
+          ></i>
+          <h3 class="font-semibold">Injections</h3>
+          <p class="text-sm text-gray-600 mb-4">
+            Vaccinations, medications, and IV therapy
+          </p>
+          <button onclick="bookCondition('injection')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-300 text-sm">
+            <i class="fas fa-user-md mr-1"></i>Get Help
+          </button>
+        </div>
+        <div
+          class="bg-white p-4 rounded-lg shadow-md hover:shadow-lg transition duration-300"
+          data-aos="fade-up"
+          data-aos-delay="300"
+        >
+          <i
+            class="fas fa-heartbeat text-2xl text-green-500 mb-2"
+            aria-hidden="true"
+          ></i>
+          <h3 class="font-semibold">Vital Monitoring</h3>
+          <p class="text-sm text-gray-600 mb-4">
+            Blood pressure, pulse, and health checks
+          </p>
+          <button onclick="bookCondition('vital')" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-300 text-sm">
+            <i class="fas fa-user-md mr-1"></i>Get Help
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="py-16 bg-gray-100">
+    <div class="container mx-auto px-4">
+      <h2
+        class="text-3xl font-bold text-center mb-12"
+        data-aos="fade-up"
+      >
+        How Home Medical Assistance Works
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="text-center" data-aos="fade-up">
+          <div
+            class="bg-blue-500 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold"
+            >1</div
+          >
+          <h3 class="text-xl font-semibold mb-2">Request Service</h3>
+          <p class="text-gray-600">Tell us your location and medical needs</p>
+        </div>
+        <div
+          class="text-center"
+          data-aos="fade-up"
+          data-aos-delay="100"
+        >
+          <div
+            class="bg-green-500 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold"
+            >2</div
+          >
+          <h3 class="text-xl font-semibold mb-2">Professional Arrives</h3>
+          <p class="text-gray-600">
+            Qualified doctor or nurse comes to your home
+          </p>
+        </div>
+        <div
+          class="text-center"
+          data-aos="fade-up"
+          data-aos-delay="200"
+        >
+          <div
+            class="bg-purple-500 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold"
+            >3</div
+          >
+          <h3 class="text-xl font-semibold mb-2">Receive Care</h3>
+          <p class="text-gray-600">
+            Get professional medical care in the comfort of your home
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Home Visit Request Form -->
+  <section class="py-16">
+    <div class="container mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-12" data-aos="fade-up">Request Home Visit</h2>
+      <div class="max-w-2xl mx-auto">
+        <form id="home-visit-form" class="bg-white p-8 rounded-lg shadow-md">
+          <div class="mb-6">
+            <label for="visit-type" class="block text-gray-700 font-semibold mb-2">Service Type</label>
+            <select id="visit-type" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+              <option value="">Select Service Type</option>
+              <option value="doctor">Doctor Home Visit</option>
+              <option value="nurse">Nursing Care</option>
+              <option value="first-aid">First Aid Response</option>
+            </select>
+          </div>
+          <div class="mb-6">
+            <label for="visit-description" class="block text-gray-700 font-semibold mb-2">Describe Your Medical Needs</label>
+            <textarea id="visit-description" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Please describe your symptoms or medical needs..." required></textarea>
+          </div>
+          <div class="mb-6">
+            <label for="visit-urgency" class="block text-gray-700 font-semibold mb-2">Urgency Level</label>
+            <select id="visit-urgency" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+              <option value="normal">Normal (within 2 hours)</option>
+              <option value="urgent">Urgent (within 1 hour)</option>
+              <option value="emergency">Emergency (within 30 minutes)</option>
+            </select>
+          </div>
+          <div class="mb-6">
+            <label for="visit-location" class="block text-gray-700 font-semibold mb-2">Location</label>
+            <input type="text" id="visit-location" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Your address or location" required>
+            <button type="button" id="get-location-btn" class="mt-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-300">
+              <i class="fas fa-map-marker-alt mr-2"></i>Get My Location
+            </button>
+          </div>
+          <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition duration-300 font-semibold">
+            <i class="fas fa-paper-plane mr-2"></i>Submit Request
+          </button>
+          <div id="request-status" class="mt-4 text-center hidden">
+            <div class="animate-pulse text-blue-600">Processing your request...</div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-white py-12">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <h3 class="text-xl font-bold mb-4">Home Medical Assistance</h3>
+          <p class="text-gray-400">Professional medical care at your doorstep, 24/7.</p>
+        </div>
+        <div>
+          <h4 class="text-lg font-semibold mb-4">Services</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Doctor Visits</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Nursing Care</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">First Aid</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Emergency Response</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-lg font-semibold mb-4">Support</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Contact Us</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">FAQ</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Privacy Policy</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Terms of Service</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-lg font-semibold mb-4">Emergency Contacts</h4>
+          <p class="text-gray-400 mb-2">For immediate emergencies:</p>
+          <p class="font-semibold">Call 911</p>
+          <p class="text-gray-400">24/7 Emergency Services</p>
+        </div>
+      </div>
+      <div class="border-t border-gray-700 mt-8 pt-8 text-center">
+        <p>&copy; 2023 E-Hospital. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/emergency.js"></script>
+  <script>
+    AOS.init();
+  </script>
+</body>
+</html>

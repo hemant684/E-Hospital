@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicine Delivery - E-Hospital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+</head>
+<body class="bg-gray-100">
+  <div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-center mb-8 animate-fade-in" data-aos="fade-down">Medicine Delivery Service</h1>
+    <p class="text-center text-gray-600 mb-8">Order your medicines online and get them delivered to your doorstep.</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="bg-white p-4 rounded-lg shadow card-hover">
+        <img src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=100&h=100&fit=crop" alt="Aspirin" class="w-16 h-16 mx-auto mb-2 rounded">
+        <h3 class="font-semibold">Aspirin</h3>
+        <p class="text-sm text-gray-600">Pain reliever</p>
+        <p class="text-green-600">$5.99</p>
+        <button class="mt-2 bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 btn-glow" onclick="alert('Please login to order medicines')">Order</button>
+      </div>
+      <div class="bg-white p-4 rounded-lg shadow card-hover">
+        <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=100&h=100&fit=crop" alt="Ibuprofen" class="w-16 h-16 mx-auto mb-2 rounded">
+        <h3 class="font-semibold">Ibuprofen</h3>
+        <p class="text-sm text-gray-600">Anti-inflammatory</p>
+        <p class="text-green-600">$7.49</p>
+        <button class="mt-2 bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 btn-glow" onclick="alert('Please login to order medicines')">Order</button>
+      </div>
+      <div class="bg-white p-4 rounded-lg shadow card-hover">
+        <img src="https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=100&h=100&fit=crop" alt="Paracetamol" class="w-16 h-16 mx-auto mb-2 rounded">
+        <h3 class="font-semibold">Paracetamol</h3>
+        <p class="text-sm text-gray-600">Fever reducer</p>
+        <p class="text-green-600">$4.99</p>
+        <button class="mt-2 bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 btn-glow" onclick="alert('Please login to order medicines')">Order</button>
+      </div>
+    </div>
+
+    <div class="text-center">
+      <a href="login.html" class="bg-blue-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-blue-700 transition duration-300 btn-glow">Login to Order Medicines</a>
+    </div>
+  </div>
+
+  <script>
+    AOS.init();
+  </script>
+</body>
+</html>

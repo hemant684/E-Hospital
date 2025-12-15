@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - E-Hospital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+  <style>
+    .animate-fade-in { animation: fadeIn 0.8s ease-in; }
+    .animate-slide-up { animation: slideUp 0.6s ease-out; }
+    .animate-bounce-in { animation: bounceIn 0.8s ease-out; }
+    .animate-pulse-subtle { animation: pulseSubtle 2s infinite; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes bounceIn { 0% { transform: scale(0.9); opacity: 0; } 50% { transform: scale(1.02); } 70% { transform: scale(0.98); } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes pulseSubtle { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .loading-skeleton {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+    }
+    @keyframes loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .sidebar-collapsed { width: 5rem; }
+    .sidebar-expanded { width: 16rem; }
+    .card-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    .btn-glow {
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+      transition: all 0.3s ease;
+    }
+    .btn-glow:hover {
+      box-shadow: 0 0 25px rgba(59, 130, 246, 0.5);
+      transform: translateY(-1px);
+    }
+    .pulse {
+      animation: pulseSubtle 2s infinite;
+    }
+    @media (max-width: 768px) {
+      .sidebar-expanded { width: 100%; position: fixed; z-index: 50; }
+      .sidebar-collapsed { width: 0; }
+    }
+  </style>
+</head>
+<body class="bg-gray-100">
+  <div class="flex">
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar-expanded w-64 bg-white h-screen shadow-md animate-slide-up fixed md:relative z-40 md:z-auto transition-all duration-300 ease-in-out" role="navigation" aria-label="Primary Navigation">
+      <div class="p-4 flex items-center justify-between md:justify-start">
+        <div class="flex items-center">
+          <img id="userAvatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50&h=50&fit=crop&crop=face" alt="User Avatar" class="w-12 h-12 rounded-full mr-3 shadow-lg" />
+          <div class="hidden md:block">
+            <h2 class="text-xl font-bold text-blue-600">E-Hospital</h2>
+            <p class="text-sm text-gray-600">Welcome back!</p>
+          </div>
+        </div>
+        <button id="sidebarToggle" aria-label="Toggle sidebar" class="md:hidden text-gray-600 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-600 rounded">
+          <i class="fas fa-bars text-2xl"></i>
+        </button>
+      </div>
+      <nav class="mt-4" role="navigation" aria-label="Main navigation">
+        <a href="index.html" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300" role="link" tabindex="0">
+          <i class="fas fa-home mr-2"></i><span class="sidebar-expanded:inline hidden">Home</span>
+        </a>
+        <a href="#appointments" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300" role="link" tabindex="0">
+          <i class="fas fa-calendar-check mr-2"></i><span class="sidebar-expanded:inline hidden">Appointments</span>
+        </a>
+        <a href="#medicines" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300" role="link" tabindex="0">
+          <i class="fas fa-pills mr-2"></i><span class="sidebar-expanded:inline hidden">Medicines</span>
+        </a>
+        <a href="#payments" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300" role="link" tabindex="0">
+          <i class="fas fa-credit-card mr-2"></i><span class="sidebar-expanded:inline hidden">Payments</span>
+        </a>
+        <a href="#analytics" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300" role="link" tabindex="0">
+          <i class="fas fa-chart-line mr-2"></i><span class="sidebar-expanded:inline hidden">Analytics</span>
+        </a>
+        <a href="profile.html" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300" role="link" tabindex="0">
+          <i class="fas fa-user mr-2"></i><span class="sidebar-expanded:inline hidden">Profile</span>
+        </a>
+        <a href="video.html" class="block py-2 px-4 text-green-700 hover:bg-green-100 hover:text-green-800 transition duration-300" role="link" tabindex="0">
+          <i class="fas fa-video mr-2"></i><span class="sidebar-expanded:inline hidden">Video Call</span>
+        </a>
+        <a href="#" class="block py-2 px-4 text-red-700 hover:bg-red-100 hover:text-red-800 transition duration-300 logout-link" role="link" tabindex="0">
+          <i class="fas fa-sign-out-alt mr-2"></i><span class="sidebar-expanded:inline hidden">Logout</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 p-4 md:p-8 ml-0 md:ml-0">
+      <!-- Header -->
+      <header class="bg-white shadow-sm rounded-lg p-4 md:p-6 mb-6 md:mb-8 animate-fade-in" role="banner">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div class="flex items-center">
+            <img id="headerAvatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=40&h=40&fit=crop&crop=face" alt="User Avatar" class="w-10 h-10 rounded-full mr-3 shadow-lg">
+            <div>
+              <h1 class="text-xl md:text-2xl font-bold text-gray-800">Welcome, Hemant</h1>
+              <p class="text-sm text-gray-600">Patient Dashboard</p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2 md:space-x-4 w-full md:w-auto justify-end">
+            <button id="homeMedicalBtn" class="bg-blue-600 text-white px-3 md:px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300 btn-glow text-sm md:text-base" aria-label="Request home medical assistance">
+              <i class="fas fa-user-md mr-1 md:mr-2"></i><span class="hidden sm:inline">Home Medical</span>
+            </button>
+            <div class="relative">
+              <button id="notificationBtn" class="text-gray-600 hover:text-gray-800 relative p-2 rounded-full hover:bg-gray-100 transition duration-300" aria-label="Notifications" aria-expanded="false">
+                <i class="fas fa-bell text-lg md:text-xl"></i>
+                <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center animate-pulse-subtle">3</span>
+              </button>
+              <div id="notificationDropdown" class="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg hidden z-50" role="menu" aria-label="Notifications menu">
+                <div class="p-4 border-b">
+                  <h3 class="font-semibold">Notifications</h3>
+                </div>
+                <div class="max-h-64 overflow-y-auto">
+                  <div class="p-3 border-b hover:bg-gray-50" role="menuitem">
+                    <p class="text-sm"><i class="fas fa-calendar-check text-blue-500 mr-2"></i>Appointment reminder: Dr. Smith tomorrow</p>
+                  </div>
+                  <div class="p-3 border-b hover:bg-gray-50" role="menuitem">
+                    <p class="text-sm"><i class="fas fa-pills text-green-500 mr-2"></i>Medicine refill needed</p>
+                  </div>
+                  <div class="p-3 hover:bg-gray-50" role="menuitem">
+                    <p class="text-sm"><i class="fas fa-credit-card text-purple-500 mr-2"></i>Payment due for lab tests</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button class="bg-red-500 text-white px-3 md:px-4 py-2 rounded-md hover:bg-red-600 transition duration-300 text-sm md:text-base logout-btn" aria-label="Logout">
+              <i class="fas fa-sign-out-alt mr-1 md:mr-2"></i><span class="hidden sm:inline">Logout</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <h1 class="text-3xl font-bold mb-8 animate-fade-in">Patient Dashboard</h1>
+
+      <!-- Quick Stats -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-lg shadow-md animate-bounce-in card-hover" data-aos="fade-up">
+          <i class="fas fa-calendar-check text-3xl text-blue-500 mb-2 pulse"></i>
+          <h3 class="text-2xl font-bold">5</h3>
+          <p class="text-gray-600">Total Appointments</p>
+          <span class="text-sm text-green-600 font-semibold">+2 Upcoming</span>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md animate-bounce-in card-hover" data-aos="fade-up" data-aos-delay="100">
+          <i class="fas fa-pills text-3xl text-green-500 mb-2 pulse"></i>
+          <h3 class="text-2xl font-bold">12</h3>
+          <p class="text-gray-600">Medicines Ordered</p>
+          <span class="text-sm text-yellow-600 font-semibold">2 Low Stock</span>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md animate-bounce-in card-hover" data-aos="fade-up" data-aos-delay="200">
+          <i class="fas fa-credit-card text-3xl text-purple-500 mb-2 pulse"></i>
+          <h3 class="text-2xl font-bold">$250</h3>
+          <p class="text-gray-600">Total Payments</p>
+          <span class="text-sm text-blue-600 font-semibold">Last: $50</span>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md animate-bounce-in card-hover" data-aos="fade-up" data-aos-delay="300">
+          <i class="fas fa-heartbeat text-3xl text-red-500 mb-2 pulse"></i>
+          <h3 class="text-2xl font-bold">98%</h3>
+          <p class="text-gray-600">Health Score</p>
+          <span class="text-sm text-green-600 font-semibold">Excellent</span>
+        </div>
+      </div>
+
+      <!-- Profile and Notifications Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+        <!-- Profile Summary -->
+        <div class="bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up">
+          <h2 class="text-xl font-semibold mb-4">Profile Summary</h2>
+          <div class="flex items-center mb-4">
+            <img id="userAvatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50&h=50&fit=crop&crop=face" alt="User Avatar" class="w-16 h-16 rounded-full mr-4 shadow-lg">
+            <div>
+              <h3 class="font-semibold">John Doe</h3>
+              <p class="text-sm text-gray-600">Patient ID: P12345</p>
+            </div>
+          </div>
+          <div class="space-y-2 text-sm">
+            <p><i class="fas fa-envelope mr-2 text-blue-500"></i>john@example.com</p>
+            <p><i class="fas fa-phone mr-2 text-green-500"></i>+1 234 567 890</p>
+            <p><i class="fas fa-map-marker-alt mr-2 text-red-500"></i>New York, NY</p>
+          </div>
+          <button onclick="window.location.href='profile.html'" class="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 btn-glow">Edit Profile</button>
+        </div>
+
+        <!-- Notifications -->
+        <div class="bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up" data-aos-delay="100">
+          <h2 class="text-xl font-semibold mb-4">Notifications</h2>
+          <div class="space-y-3">
+            <div class="flex items-start p-3 bg-blue-50 rounded">
+              <i class="fas fa-calendar-check text-blue-500 mt-1 mr-3"></i>
+              <div>
+                <p class="text-sm font-semibold">Appointment Reminder</p>
+                <p class="text-xs text-gray-600">Dr. Smith tomorrow at 10 AM</p>
+              </div>
+            </div>
+            <div class="flex items-start p-3 bg-green-50 rounded">
+              <i class="fas fa-pills text-green-500 mt-1 mr-3"></i>
+              <div>
+                <p class="text-sm font-semibold">Medicine Refill</p>
+                <p class="text-xs text-gray-600">Aspirin running low</p>
+              </div>
+            </div>
+            <div class="flex items-start p-3 bg-yellow-50 rounded">
+              <i class="fas fa-exclamation-triangle text-yellow-500 mt-1 mr-3"></i>
+              <div>
+                <p class="text-sm font-semibold">Payment Due</p>
+                <p class="text-xs text-gray-600">Lab test payment pending</p>
+              </div>
+            </div>
+          </div>
+          <button class="mt-4 text-blue-600 hover:text-blue-800">View All</button>
+        </div>
+
+        <!-- Health Tips -->
+        <div class="bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up" data-aos-delay="200">
+          <h2 class="text-xl font-semibold mb-4">Health Tips</h2>
+          <div class="space-y-3">
+            <div class="p-3 bg-red-50 rounded">
+              <p class="text-sm"><i class="fas fa-heart text-red-500 mr-2"></i>Stay hydrated - drink 8 glasses of water daily</p>
+            </div>
+            <div class="p-3 bg-green-50 rounded">
+              <p class="text-sm"><i class="fas fa-apple-alt text-green-500 mr-2"></i>Eat more fruits and vegetables</p>
+            </div>
+            <div class="p-3 bg-blue-50 rounded">
+              <p class="text-sm"><i class="fas fa-running text-blue-500 mr-2"></i>Exercise for 30 minutes daily</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Appointments Section -->
+      <div id="appointments" class="mb-6 md:mb-8 bg-white p-4 md:p-6 rounded-lg shadow-md animate-slide-up card-hover" data-aos="fade-up" role="region" aria-labelledby="appointments-heading">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
+          <h2 id="appointments-heading" class="text-xl md:text-2xl font-semibold">My Appointments</h2>
+          <button class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300 btn-glow w-full sm:w-auto show-appointment-modal" aria-label="Book new appointment">
+            <i class="fas fa-plus mr-2"></i>Book New Appointment
+          </button>
+        </div>
+        <div id="appointments-list" class="grid grid-cols-1 md:grid-cols-2 gap-4" role="list" aria-label="Appointments list">
+          <!-- Loading skeleton -->
+          <div class="bg-gray-50 p-4 rounded-lg animate-pulse">
+            <div class="flex items-center mb-2">
+              <div class="w-10 h-10 bg-gray-300 rounded-full mr-3"></div>
+              <div class="flex-1">
+                <div class="h-4 bg-gray-300 rounded w-3/4 mb-1"></div>
+                <div class="h-3 bg-gray-300 rounded w-1/2"></div>
+              </div>
+            </div>
+            <div class="h-3 bg-gray-300 rounded w-full mb-1"></div>
+            <div class="h-3 bg-gray-300 rounded w-2/3"></div>
+          </div>
+          <div class="bg-gray-50 p-4 rounded-lg animate-pulse">
+            <div class="flex items-center mb-2">
+              <div class="w-10 h-10 bg-gray-300 rounded-full mr-3"></div>
+              <div class="flex-1">
+                <div class="h-4 bg-gray-300 rounded w-3/4 mb-1"></div>
+                <div class="h-3 bg-gray-300 rounded w-1/2"></div>
+              </div>
+            </div>
+            <div class="h-3 bg-gray-300 rounded w-full mb-1"></div>
+            <div class="h-3 bg-gray-300 rounded w-2/3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Medicines Section -->
+      <div id="medicines" class="mb-6 md:mb-8 bg-white p-4 md:p-6 rounded-lg shadow-md animate-slide-up card-hover" data-aos="fade-up" role="region" aria-labelledby="medicines-heading">
+        <h2 id="medicines-heading" class="text-xl md:text-2xl font-semibold mb-4">My Medicines</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" role="list" aria-label="Medicines list">
+          <!-- Loading skeleton -->
+          <div class="bg-gray-50 p-4 rounded-lg animate-pulse">
+            <div class="h-6 bg-gray-300 rounded w-3/4 mb-3"></div>
+            <div class="h-4 bg-gray-300 rounded w-full mb-2"></div>
+            <div class="h-4 bg-gray-300 rounded w-5/6"></div>
+          </div>
+          <div class="bg-gray-50 p-4 rounded-lg animate-pulse">
+            <div class="h-6 bg-gray-300 rounded w-3/4 mb-3"></div>
+            <div class="h-4 bg-gray-300 rounded w-full mb-2"></div>
+            <div class="h-4 bg-gray-300 rounded w-5/6"></div>
+          </div>
+          <div class="bg-gray-50 p-4 rounded-lg animate-pulse">
+            <div class="h-6 bg-gray-300 rounded w-3/4 mb-3"></div>
+            <div class="h-4 bg-gray-300 rounded w-full mb-2"></div>
+            <div class="h-4 bg-gray-300 rounded w-5/6"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payments Section -->
+      <div id="payments" class="mb-6 md:mb-8 bg-white p-4 md:p-6 rounded-lg shadow-md animate-slide-up card-hover" data-aos="fade-up" role="region" aria-labelledby="payments-heading">
+        <h2 id="payments-heading" class="text-xl md:text-2xl font-semibold mb-4">Payment History</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full" role="table" aria-label="Payment history table">
+            <thead>
+              <tr class="border-b">
+                <th class="text-left py-2">Date</th>
+                <th class="text-left py-2">Service</th>
+                <th class="text-left py-2">Amount</th>
+                <th class="text-left py-2">Status</th>
+              </tr>
+            </thead>
+            <tbody id="payments-table-body" role="rowgroup">
+              <!-- Loading skeleton rows -->
+              <tr class="animate-pulse">
+                <td class="py-2"><div class="h-4 bg-gray-300 rounded w-24"></div></td>
+                <td class="py-2"><div class="h-4 bg-gray-300 rounded w-48"></div></td>
+                <td class="py-2"><div class="h-4 bg-gray-300 rounded w-20"></div></td>
+                <td class="py-2"><div class="h-4 bg-gray-300 rounded w-16"></div></td>
+              </tr>
+              <tr class="animate-pulse">
+                <td class="py-2"><div class="h-4 bg-gray-300 rounded w-24"></div></td>
+                <td class="py-2"><div class="h-4 bg-gray-300 rounded w-48"></div></td>
+                <td class="py-2"><div class="h-4 bg-gray-300 rounded w-20"></div></td>
+                <td class="py-2"><div class="h-4 bg-gray-300 rounded w-16"></div></td>
+              </tr>
+              <tr class="animate-pulse">
+                <td class="py-2"><div class="h-4 bg-gray-300 rounded w-24"></div></td>
+                <td class="py-2"><div class="h-4 bg-gray-300 rounded w-48"></div></td>
+                <td class="py-2"><div class="h-4 bg-gray-300 rounded w-20"></div></td>
+                <td class="py-2"><div class="h-4 bg-gray-300 rounded w-16"></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Analytics Section -->
+      <div id="analytics" class="mb-8 bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up">
+        <h2 class="text-2xl font-semibold mb-4">Health Analytics</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-6">
+          <div data-aos="zoom-in" data-aos-delay="100">
+            <h3 class="text-lg font-semibold mb-4">Health Trends</h3>
+            <canvas id="healthChart" width="400" height="200"></canvas>
+          </div>
+          <div data-aos="zoom-in" data-aos-delay="200">
+            <h3 class="text-lg font-semibold mb-4">Vital Signs Distribution</h3>
+            <canvas id="vitalPieChart" width="400" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Appointment Modal -->
+  <div id="appointment-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
+    <div class="bg-white p-8 rounded-lg w-full max-w-md">
+      <h3 class="text-xl font-bold mb-4">Book Appointment</h3>
+      <form id="appointment-form">
+        <select id="doctor-select" class="w-full mb-4 p-2 border rounded" required>
+          <!-- Doctors will be loaded here -->
+        </select>
+        <input type="date" id="appointment-date" class="w-full mb-4 p-2 border rounded" required>
+        <input type="time" id="appointment-time" class="w-full mb-4 p-2 border rounded" required>
+        <textarea id="appointment-reason" placeholder="Reason" class="w-full mb-4 p-2 border rounded" required></textarea>
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Book</button>
+        <button type="button" class="ml-2 bg-gray-500 text-white px-4 py-2 rounded close-appointment-modal">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Emergency Modal -->
+  <div id="emergency-modal" class="fixed inset-0 bg-black bg-opacity-75 hidden flex items-center justify-center z-50">
+    <div class="bg-white p-8 rounded-lg w-full max-w-lg shadow-2xl">
+      <div class="flex items-center mb-6">
+        <i class="fas fa-exclamation-triangle text-red-500 text-3xl mr-4"></i>
+        <h3 class="text-2xl font-bold text-red-600">Emergency Request</h3>
+      </div>
+      <p class="text-gray-600 mb-6">This is for life-threatening emergencies only. Help will be dispatched immediately.</p>
+      <form id="emergency-form">
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Emergency Type</label>
+          <select id="emergency-type" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent" required>
+            <option value="">Select emergency type</option>
+            <option value="medical">Medical Emergency</option>
+            <option value="accident">Accident</option>
+            <option value="heart_attack">Heart Attack</option>
+            <option value="stroke">Stroke</option>
+            <option value="breathing">Breathing Difficulty</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Severity</label>
+          <select id="emergency-severity" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+          <textarea id="emergency-description" placeholder="Describe the emergency situation..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent h-24 resize-none" required></textarea>
+        </div>
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+          <div class="flex items-center">
+            <i class="fas fa-map-marker-alt text-red-500 mr-2"></i>
+            <span id="location-display" class="text-sm text-gray-600">Getting your location...</span>
+          </div>
+        </div>
+        <div class="flex space-x-4">
+          <button type="submit" class="flex-1 bg-red-600 text-white py-3 px-4 rounded-lg hover:bg-red-700 transition duration-300 font-semibold">
+            <i class="fas fa-ambulance mr-2"></i>Send Emergency Request
+          </button>
+          <button type="button" onclick="closeEmergencyModal()" class="bg-gray-500 text-white py-3 px-4 rounded-lg hover:bg-gray-600 transition duration-300">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Home Medical Assistance Modal -->
+  <div id="home-medical-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white p-8 rounded-lg w-full max-w-4xl max-h-screen overflow-y-auto">
+      <div class="text-center mb-6">
+        <i class="fas fa-home text-blue-500 text-4xl mb-4"></i>
+        <h3 class="text-3xl font-bold mb-2">Home Medical Assistance</h3>
+        <p class="text-gray-600">Get first aid and medical care at home from nearby doctors and nurses</p>
+      </div>
+
+      <!-- Service Types -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-blue-50 p-6 rounded-lg text-center hover:bg-blue-100 transition duration-300">
+          <i class="fas fa-stethoscope text-4xl text-blue-500 mb-4"></i>
+          <h4 class="text-xl font-semibold mb-2">Doctor Home Visit</h4>
+          <p class="text-gray-600 mb-4">Licensed physicians for comprehensive medical care</p>
+          <span class="inline-block bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">Available 24/7</span>
+        </div>
+        <div class="bg-green-50 p-6 rounded-lg text-center hover:bg-green-100 transition duration-300">
+          <i class="fas fa-user-nurse text-4xl text-green-500 mb-4"></i>
+          <h4 class="text-xl font-semibold mb-2">Nursing Care</h4>
+          <p class="text-gray-600 mb-4">Professional nurses for wound care and health monitoring</p>
+          <span class="inline-block bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Available 24/7</span>
+        </div>
+        <div class="bg-red-50 p-6 rounded-lg text-center hover:bg-red-100 transition duration-300">
+          <i class="fas fa-first-aid text-4xl text-red-500 mb-4"></i>
+          <h4 class="text-xl font-semibold mb-2">First Aid Response</h4>
+          <p class="text-gray-600 mb-4">Immediate first aid for minor injuries and illnesses</p>
+          <span class="inline-block bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm">Within 30 mins</span>
+        </div>
+      </div>
+
+      <!-- Quick Request Section -->
+      <div class="bg-gradient-to-r from-blue-500 to-blue-700 text-white p-6 rounded-lg mb-8">
+        <h4 class="text-2xl font-bold mb-4">Need Help Now?</h4>
+        <p class="mb-6">Request a medical professional to visit your home</p>
+        <button id="quick-request-btn" class="bg-white text-blue-600 px-8 py-4 rounded-full text-xl font-bold shadow-2xl hover:bg-blue-100 transform hover:scale-105 transition duration-300">
+          <i class="fas fa-user-md mr-2"></i>Request Home Visit
+        </button>
+      </div>
+
+      <!-- Find Nearby Professionals -->
+      <div class="mb-8">
+        <h4 class="text-2xl font-bold mb-4">Find Medical Professionals Near You</h4>
+        <div class="bg-gray-50 p-6 rounded-lg">
+          <div class="flex flex-col md:flex-row gap-4 mb-6">
+            <button id="get-location-btn" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition duration-300">
+              <i class="fas fa-map-marker-alt mr-2"></i>Get My Location
+            </button>
+            <select id="service-type" class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">Select Service Type</option>
+              <option value="doctor">Doctor</option>
+              <option value="nurse">Nurse</option>
+              <option value="first-aid">First Aid</option>
+            </select>
+            <button id="find-professionals-btn" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition duration-300">
+              <i class="fas fa-search mr-2"></i>Find Available
+            </button>
+          </div>
+          <div id="location-status" class="text-sm text-gray-600 mb-4"></div>
+          <div id="professionals-results" class="space-y-4 max-h-64 overflow-y-auto">
+            <!-- Available professionals will be loaded here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Common Conditions -->
+      <div class="mb-8">
+        <h4 class="text-2xl font-bold mb-4">Common Conditions We Handle</h4>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-lg shadow hover:shadow-lg transition duration-300 text-center">
+            <i class="fas fa-thermometer-half text-2xl text-red-500 mb-2"></i>
+            <h5 class="font-semibold">Fever & Flu</h5>
+          </div>
+          <div class="bg-white p-4 rounded-lg shadow hover:shadow-lg transition duration-300 text-center">
+            <i class="fas fa-band-aid text-2xl text-orange-500 mb-2"></i>
+            <h5 class="font-semibold">Wound Care</h5>
+          </div>
+          <div class="bg-white p-4 rounded-lg shadow hover:shadow-lg transition duration-300 text-center">
+            <i class="fas fa-syringe text-2xl text-blue-500 mb-2"></i>
+            <h5 class="font-semibold">Injections</h5>
+          </div>
+          <div class="bg-white p-4 rounded-lg shadow hover:shadow-lg transition duration-300 text-center">
+            <i class="fas fa-heartbeat text-2xl text-green-500 mb-2"></i>
+            <h5 class="font-semibold">Vital Monitoring</h5>
+          </div>
+        </div>
+      </div>
+
+      <!-- Home Visit Request Form -->
+      <div id="request-form-section" class="hidden">
+        <h4 class="text-2xl font-bold mb-4">Request Home Medical Visit</h4>
+        <form id="home-visit-form" class="bg-gray-50 p-6 rounded-lg">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Service Type</label>
+              <select id="visit-type" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                <option value="">Select service type</option>
+                <option value="doctor">Doctor Visit</option>
+                <option value="nurse">Nursing Care</option>
+                <option value="first-aid">First Aid</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Urgency Level</label>
+              <select id="visit-urgency" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="normal">Normal (within 2 hours)</option>
+                <option value="urgent">Urgent (within 1 hour)</option>
+                <option value="emergency">Emergency (within 30 mins)</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Symptoms/Condition</label>
+            <textarea id="visit-description" placeholder="Describe your symptoms or medical needs..." class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 h-24 resize-none" required></textarea>
+          </div>
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Your Location</label>
+            <div class="flex items-center">
+              <i class="fas fa-map-marker-alt text-blue-500 mr-2"></i>
+              <span id="modal-location-display" class="text-sm text-gray-600">Please get your location first</span>
+            </div>
+          </div>
+          <div class="flex space-x-4">
+            <button type="submit" class="flex-1 bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-300 font-semibold">
+              <i class="fas fa-paper-plane mr-2"></i>Request Visit
+            </button>
+            <button type="button" class="bg-gray-500 text-white py-3 px-4 rounded-lg hover:bg-gray-600 transition duration-300 close-home-medical-modal">
+              Cancel
+            </button>
+          </div>
+        </form>
+        <div id="visit-status" class="mt-4 text-sm hidden"></div>
+      </div>
+
+      <div class="flex justify-end mt-6">
+          <button class="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition duration-300 close-home-medical-modal">
+            Close
+          </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    AOS.init();
+
+    // Sidebar toggle functionality
+    const sidebar = document.getElementById('sidebar');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+
+    // Initialize sidebar state
+    if (!sidebar.classList.contains('sidebar-expanded') && !sidebar.classList.contains('sidebar-collapsed')) {
+      sidebar.classList.add('sidebar-expanded');
+    }
+
+    sidebarToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('sidebar-expanded');
+      sidebar.classList.toggle('sidebar-collapsed');
+    });
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth < 768 && !sidebar.contains(e.target) && !sidebarToggle.contains(e.target)) {
+        sidebar.classList.remove('sidebar-expanded');
+        sidebar.classList.add('sidebar-collapsed');
+      }
+    });
+
+    // Notification dropdown toggle
+    document.getElementById('notificationBtn').addEventListener('click', () => {
+      const dropdown = document.getElementById('notificationDropdown');
+      dropdown.classList.toggle('hidden');
+      const btn = document.getElementById('notificationBtn');
+      btn.setAttribute('aria-expanded', !dropdown.classList.contains('hidden'));
+    });
+
+    // Close notification dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      const dropdown = document.getElementById('notificationDropdown');
+      const btn = document.getElementById('notificationBtn');
+      if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Emergency button (removed - replaced with Home Medical)
+    // Emergency form submission - Mock implementation
+    document.getElementById('emergency-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const emergencyType = document.getElementById('emergency-type').value;
+      const severity = document.getElementById('emergency-severity').value;
+      const description = document.getElementById('emergency-description').value;
+
+      if (!emergencyType || !description) {
+        alert('Please fill in all required fields');
+        return;
+      }
+
+      // Mock emergency request - simulate success
+      alert('Emergency request sent! Help is on the way. (Demo - no backend)');
+      closeEmergencyModal();
+    });
+
+    let currentLocation = null;
+
+    // Get current location
+    function getCurrentLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            currentLocation = {
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude
+            };
+            document.getElementById('location-display').textContent = `Lat: ${position.coords.latitude.toFixed(4)}, Lng: ${position.coords.longitude.toFixed(4)}`;
+          },
+          (error) => {
+            console.error('Error getting location:', error);
+            document.getElementById('location-display').textContent = 'Location unavailable. Please enable location services.';
+          }
+        );
+      } else {
+        document.getElementById('location-display').textContent = 'Geolocation not supported by this browser.';
+      }
+    }
+
+    // Close emergency modal
+    function closeEmergencyModal() {
+      document.getElementById('emergency-modal').classList.add('hidden');
+    }
+
+    // Home Medical Assistance Modal Functions
+    function openHomeMedicalModal() {
+      document.getElementById('home-medical-modal').classList.remove('hidden');
+      getUserLocation();
+    }
+
+    function closeHomeMedicalModal() {
+      document.getElementById('home-medical-modal').classList.add('hidden');
+      document.getElementById('request-form-section').classList.add('hidden');
+      document.getElementById('home-visit-form').reset();
+      document.getElementById('visit-status').classList.add('hidden');
+    }
+
+    // Home Medical Variables
+    let userLocation = null;
+
+    // Get user location
+    function getUserLocation() {
+      if (!navigator.geolocation) {
+        document.getElementById('location-status').textContent = 'Geolocation is not supported by this browser.';
+        document.getElementById('modal-location-display').textContent = 'Geolocation not supported';
+        return;
+      }
+
+      document.getElementById('location-status').textContent = 'Getting your location...';
+      document.getElementById('modal-location-display').textContent = 'Getting location...';
+      document.getElementById('get-location-btn').disabled = true;
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          userLocation = {
+            lat: position.coords.latitude,
+            lng: position.coords.longitude
+          };
+          document.getElementById('location-status').textContent = `Location found: ${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)}`;
+          document.getElementById('modal-location-display').textContent = `Lat: ${userLocation.lat.toFixed(4)}, Lng: ${userLocation.lng.toFixed(4)}`;
+          document.getElementById('get-location-btn').disabled = false;
+        },
+        (error) => {
+          document.getElementById('location-status').textContent = 'Error getting location: ' + error.message;
+          document.getElementById('modal-location-display').textContent = 'Location unavailable';
+          document.getElementById('get-location-btn').disabled = false;
+        }
+      );
+    }
+
+    // Find available professionals - Mock implementation
+    function findAvailableProfessionals() {
+      if (!userLocation) {
+        alert('Please get your location first');
+        return;
+      }
+
+      const type = document.getElementById('service-type').value;
+      if (!type) {
+        alert('Please select a service type');
+        return;
+      }
+
+      // Mock dummy professionals for frontend-only implementation
+      const mockProfessionals = [
+        { id: '1', name: 'Dr. John Smith', address: '123 Main St, New York, NY', distance: '1.2 miles', phone: '+1-234-567-8901' },
+        { id: '2', name: 'Nurse Emily Davis', address: '456 Oak Ave, New York, NY', distance: '0.8 miles', phone: '+1-234-567-8902' },
+        { id: '3', name: 'Paramedic Mike Johnson', address: '789 Pine Rd, New York, NY', distance: '2.1 miles', phone: '+1-234-567-8903' }
+      ];
+
+      const resultsDiv = document.getElementById('professionals-results');
+      resultsDiv.innerHTML = mockProfessionals.map(prof => `
+        <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition duration-300">
+          <div class="flex justify-between items-start">
+            <div class="flex items-center">
+              <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=50&h=50&fit=crop&crop=face" alt="${prof.name}" class="w-12 h-12 rounded-full mr-3">
+              <div>
+                <h3 class="font-semibold text-lg">${prof.name}</h3>
+                <p class="text-gray-600 text-sm">${prof.address}</p>
+                <p class="text-green-
+600 font-medium">${prof.distance}</p>
+                <p class="text-blue-600 text-sm">Available now</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-300 mb-2 request-professional-btn" data-prof-id="${prof.id}" data-prof-name="${prof.name}">
+                <i class="fas fa-calendar-check mr-2"></i>Book Visit
+              </button>
+              <a href="tel:${prof.phone}" class="block text-center bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-300">
+                <i class="fas fa-phone mr-2"></i>Call
+              </a>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Request specific professional
+    function requestProfessional(profId, profName) {
+      document.getElementById('request-form-section').classList.remove('hidden');
+      document.getElementById('visit-description').focus();
+    }
+
+    // Quick request button
+    document.getElementById('quick-request-btn').addEventListener('click', () => {
+      if (!userLocation) {
+        alert('Please get your location first by clicking "Get My Location"');
+        return;
+      }
+      document.getElementById('request-form-section').classList.remove('hidden');
+    });
+
+    // Home visit form submission - Mock implementation
+    document.getElementById('home-visit-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (!userLocation) {
+        alert('Please get your location first');
+        return;
+      }
+
+      const formData = {
+        type: document.getElementById('visit-type').value,
+        description: document.getElementById('visit-description').value,
+        location: `${userLocation.lat},${userLocation.lng}`,
+        urgency: document.getElementById('visit-urgency').value || 'normal'
+      };
+
+      const visitStatus = document.getElementById('visit-status');
+      visitStatus.classList.remove('hidden');
+      visitStatus.innerHTML = '<div class="text-blue-600"><i class="fas fa-spinner fa-spin mr-2"></i>Requesting home visit...</div>';
+
+      // Mock successful request
+      setTimeout(() => {
+        visitStatus.innerHTML = `
+          <div class="text-green-600">
+            <i class="fas fa-check-circle mr-2"></i>Home visit requested successfully!
+            <br><small>Request ID: DEMO-${Date.now()}</small>
+            <br><small>Estimated arrival: ${formData.urgency === 'emergency' ? '30 minutes' : formData.urgency === 'urgent' ? '1 hour' : '2 hours'}</small>
+            <br><small>You will receive a call shortly to confirm details.</small>
+          </div>
+        `;
+        setTimeout(() => {
+          closeHomeMedicalModal();
+        }, 5000);
+      }, 2000);
+    });
+
+    // Event listeners
+    document.getElementById('get-location-btn').addEventListener('click', getUserLocation);
+    document.getElementById('find-professionals-btn').addEventListener('click', findAvailableProfessionals);
+
+    // Home Medical Button
+    document.getElementById('homeMedicalBtn').addEventListener('click', openHomeMedicalModal);
+
+    // Close modal when clicking outside
+    document.getElementById('home-medical-modal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('home-medical-modal')) {
+        closeHomeMedicalModal();
+      }
+    });
+
+    // Health Chart
+    const healthCtx = document.getElementById('healthChart').getContext('2d');
+    const healthChart = new Chart(healthCtx, {
+      type: 'line',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        datasets: [{
+          label: 'Blood Pressure',
+          data: [120, 118, 122, 119, 121, 117],
+          borderColor: 'rgb(59, 130, 246)',
+          backgroundColor: 'rgba(59, 130, 246, 0.1)',
+          tension: 0.4
+        }, {
+          label: 'Heart Rate',
+          data: [72, 75, 70, 73, 71, 74],
+          borderColor: 'rgb(16, 185, 129)',
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'top',
+          }
+        }
+      }
+    });
+
+    // Vital Signs Pie Chart
+    const vitalCtx = document.getElementById('vitalPieChart').getContext('2d');
+    const vitalPieChart = new Chart(vitalCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Normal', 'Slightly Elevated', 'Optimal'],
+        datasets: [{
+          data: [60, 25, 15],
+          backgroundColor: [
+            'rgba(16, 185, 129, 0.8)',
+            'rgba(245, 158, 11, 0.8)',
+            'rgba(59, 130, 246, 0.8)'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'bottom',
+          }
+        }
+      }
+    });
+  </script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

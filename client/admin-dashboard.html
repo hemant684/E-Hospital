@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - TrueCare</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+  <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+  <style>
+    .animate-fade-in { animation: fadeIn 1s ease-in; }
+    .animate-slide-up { animation: slideUp 1s ease-out; }
+    .animate-bounce-in { animation: bounceIn 1s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes bounceIn { 0% { transform: scale(0.3); opacity: 0; } 50% { transform: scale(1.05); } 70% { transform: scale(0.9); } 100% { transform: scale(1); opacity: 1; } }
+  </style>
+</head>
+<body class="bg-gray-100">
+  <div class="flex">
+    <!-- Sidebar -->
+    <div class="w-64 bg-white h-screen shadow-md animate-slide-up">
+      <div class="p-4">
+        <div class="flex items-center mb-4">
+          <img id="adminAvatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50&h=50&fit=crop&crop=face" alt="Admin Avatar" class="w-12 h-12 rounded-full mr-3 shadow-lg">
+          <div>
+            <h2 class="text-xl font-bold text-blue-600">Admin Panel</h2>
+            <p class="text-sm text-gray-600">E-Hospital Management</p>
+          </div>
+        </div>
+      </div>
+      <nav class="mt-4">
+        <a href="#overview" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-tachometer-alt mr-2"></i>Overview
+        </a>
+        <a href="#users" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-users mr-2"></i>Users
+        </a>
+        <a href="#doctors" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-user-md mr-2"></i>Doctors
+        </a>
+        <a href="#appointments" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-calendar-check mr-2"></i>Appointments
+        </a>
+        <a href="#medicines" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-pills mr-2"></i>Medicines
+        </a>
+        <a href="#payments" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-credit-card mr-2"></i>Payments
+        </a>
+        <a href="#analytics" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-chart-line mr-2"></i>Analytics
+        </a>
+        <a href="#" onclick="logout()" class="block py-2 px-4 text-red-700 hover:bg-red-100 hover:text-red-800 transition duration-300">
+          <i class="fas fa-sign-out-alt mr-2"></i>Logout
+        </a>
+      </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 p-8">
+      <!-- Header -->
+      <header class="bg-white shadow-sm rounded-lg p-4 mb-8 animate-fade-in">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center">
+            <img id="headerAvatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=40&h=40&fit=crop&crop=face" alt="Admin Avatar" class="w-10 h-10 rounded-full mr-3">
+            <div>
+              <h1 class="text-2xl font-bold text-gray-800">Welcome, Admin</h1>
+              <p class="text-sm text-gray-600">System Administration Dashboard</p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-4">
+            <div class="relative">
+              <button id="notificationBtn" class="text-gray-600 hover:text-gray-800 relative">
+                <i class="fas fa-bell text-xl"></i>
+                <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">5</span>
+              </button>
+              <div id="notificationDropdown" class="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg hidden z-50">
+                <div class="p-4 border-b">
+                  <h3 class="font-semibold">System Notifications</h3>
+                </div>
+                <div class="max-h-64 overflow-y-auto">
+                  <div class="p-3 border-b hover:bg-gray-50">
+                    <p class="text-sm"><i class="fas fa-user-plus text-blue-500 mr-2"></i>New doctor registration pending approval</p>
+                  </div>
+                  <div class="p-3 border-b hover:bg-gray-50">
+                    <p class="text-sm"><i class="fas fa-exclamation-triangle text-yellow-500 mr-2"></i>Server maintenance scheduled</p>
+                  </div>
+                  <div class="p-3 border-b hover:bg-gray-50">
+                    <p class="text-sm"><i class="fas fa-chart-line text-green-500 mr-2"></i>Monthly revenue report ready</p>
+                  </div>
+                  <div class="p-3 border-b hover:bg-gray-50">
+                    <p class="text-sm"><i class="fas fa-users text-purple-500 mr-2"></i>User activity spike detected</p>
+                  </div>
+                  <div class="p-3 hover:bg-gray-50">
+                    <p class="text-sm"><i class="fas fa-shield-alt text-red-500 mr-2"></i>Security update required</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition duration-300">
+              <i class="fas fa-sign-out-alt mr-2"></i>Logout
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <h1 class="text-3xl font-bold mb-8 animate-fade-in">Admin Dashboard</h1>
+
+      <!-- Emergency Management -->
+      <div id="emergency-management" class="mb-8 bg-red-50 border-l-4 border-red-500 p-6 rounded-lg">
+        <h2 class="text-xl font-semibold mb-4 text-red-600">Emergency Management</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <div class="bg-white p-4 rounded-lg shadow">
+            <h3 class="font-semibold text-red-600">Active Emergencies</h3>
+            <p class="text-2xl font-bold" id="active-emergencies">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-lg shadow">
+            <h3 class="font-semibold text-yellow-600">Pending Assignment</h3>
+            <p class="text-2xl font-bold" id="pending-emergencies">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-lg shadow">
+            <h3 class="font-semibold text-green-600">Resolved Today</h3>
+            <p class="text-2xl font-bold" id="resolved-emergencies">0</p>
+          </div>
+        </div>
+        <button class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition duration-300">
+          <i class="fas fa-list mr-2"></i>View All Emergencies
+        </button>
+      </div>
+
+      <!-- Overview Stats -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-lg shadow-md animate-bounce-in card-hover" data-aos="fade-up">
+          <i class="fas fa-users text-3xl text-blue-500 mb-2 pulse"></i>
+          <h3 class="text-2xl font-bold">1,250</h3>
+          <p class="text-gray-600">Total Users</p>
+          <span class="text-sm text-green-600 font-semibold">+15% this month</span>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md animate-bounce-in card-hover" data-aos="fade-up" data-aos-delay="100">
+          <i class="fas fa-user-md text-3xl text-green-500 mb-2 pulse"></i>
+          <h3 class="text-2xl font-bold">85</h3>
+          <p class="text-gray-600">Active Doctors</p>
+          <span class="text-sm text-blue-600 font-semibold">+5 new</span>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md animate-bounce-in card-hover" data-aos="fade-up" data-aos-delay="200">
+          <i class="fas fa-calendar-check text-3xl text-purple-500 mb-2 pulse"></i>
+          <h3 class="text-2xl font-bold">3,420</h3>
+          <p class="text-gray-600">Appointments</p>
+          <span class="text-sm text-green-600 font-semibold">98% completed</span>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md animate-bounce-in card-hover" data-aos="fade-up" data-aos-delay="300">
+          <i class="fas fa-dollar-sign text-3xl text-yellow-500 mb-2 pulse"></i>
+          <h3 class="text-2xl font-bold">$125,000</h3>
+          <p class="text-gray-600">Revenue</p>
+          <span class="text-sm text-green-600 font-semibold">+22% growth</span>
+        </div>
+      </div>
+
+      <!-- System Health and Quick Actions -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- System Health -->
+        <div class="bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up">
+          <h2 class="text-xl font-semibold mb-4">System Health</h2>
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-medium">Server Status</span>
+              <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                <i class="fas fa-circle text-green-500 mr-1"></i>Online
+              </span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-medium">Database</span>
+              <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                <i class="fas fa-circle text-green-500 mr-1"></i>Connected
+              </span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-medium">API Response</span>
+              <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                <i class="fas fa-circle text-green-500 mr-1"></i>Fast
+              </span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-medium">Uptime</span>
+              <span class="text-sm font-semibold text-green-600">99.9%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up" data-aos-delay="100">
+          <h2 class="text-xl font-semibold mb-4">Quick Actions</h2>
+          <div class="grid grid-cols-2 gap-4">
+            <button class="bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 transition duration-300 btn-glow">
+              <i class="fas fa-user-plus text-xl mb-2 block"></i>
+              Add User
+            </button>
+            <button class="bg-green-600 text-white p-3 rounded-lg hover:bg-green-700 transition duration-300 btn-glow">
+              <i class="fas fa-user-md text-xl mb-2 block"></i>
+              Add Doctor
+            </button>
+            <button class="bg-purple-600 text-white p-3 rounded-lg hover:bg-purple-700 transition duration-300 btn-glow">
+              <i class="fas fa-cog text-xl mb-2 block"></i>
+              Settings
+            </button>
+            <button class="bg-yellow-600 text-white p-3 rounded-lg hover:bg-yellow-700 transition duration-300 btn-glow">
+              <i class="fas fa-file-alt text-xl mb-2 block"></i>
+              Reports
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users Management -->
+      <div id="users" class="mb-8 bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up">
+        <h2 class="text-2xl font-semibold mb-4">User Management</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b">
+                <th class="text-left py-2">Name</th>
+                <th class="text-left py-2">Email</th>
+                <th class="text-left py-2">Role</th>
+                <th class="text-left py-2">Status</th>
+                <th class="text-left py-2">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-list">
+              <!-- Users will be loaded here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Doctors Management -->
+      <div id="doctors" class="mb-8 bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up">
+        <h2 class="text-2xl font-semibold mb-4">Doctor Management</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b">
+                <th class="text-left py-2">Name</th>
+                <th class="text-left py-2">Specialization</th>
+                <th class="text-left py-2">Experience</th>
+                <th class="text-left py-2">Status</th>
+                <th class="text-left py-2">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="doctors-list">
+              <!-- Doctors will be loaded here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Analytics Section -->
+      <div id="analytics" class="mb-8 bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up">
+        <h2 class="text-2xl font-semibold mb-4">System Analytics</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-6">
+          <div data-aos="zoom-in" data-aos-delay="100">
+            <h3 class="text-lg font-semibold mb-4">User Growth</h3>
+            <canvas id="userGrowthChart" width="400" height="200"></canvas>
+          </div>
+          <div data-aos="zoom-in" data-aos-delay="200">
+            <h3 class="text-lg font-semibold mb-4">Revenue Trends</h3>
+            <canvas id="revenueChart" width="400" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    AOS.init();
+  </script>
+  <script>
+    // Notification dropdown toggle
+    document.getElementById('notificationBtn').addEventListener('click', () => {
+      document.getElementById('notificationDropdown').classList.toggle('hidden');
+    });
+
+    // User Growth Chart
+    const userCtx = document.getElementById('userGrowthChart').getContext('2d');
+    const userGrowthChart = new Chart(userCtx, {
+      type: 'line',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        datasets: [{
+          label: 'New Users',
+          data: [50, 75, 100, 125, 150, 180],
+          borderColor: 'rgb(59, 130, 246)',
+          backgroundColor: 'rgba(59, 130, 246, 0.1)',
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'top',
+          }
+        }
+      }
+    });
+
+    // Revenue Chart
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    const revenueChart = new Chart(revenueCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        datasets: [{
+          label: 'Revenue ($k)',
+          data: [15, 18, 22, 25, 30, 35],
+          backgroundColor: 'rgba(16, 185, 129, 0.8)',
+          borderColor: 'rgb(16, 185, 129)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'top',
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  </script>
+  <script>
+    // Socket.IO for real-time emergency alerts
+    const socket = io('http://localhost:3000');
+    const user = JSON.parse(localStorage.getItem('user'));
+    if (user && user.role === 'admin') {
+      socket.emit('join-admin');
+
+      socket.on('emergency-alert', (data) => {
+        // Update emergency stats
+        const activeCount = document.getElementById('active-emergencies');
+        activeCount.textContent = parseInt(activeCount.textContent) + 1;
+
+        // Show notification
+        showEmergencyNotification(data);
+      });
+    }
+
+    function showEmergencyNotification(data) {
+      // Create notification element
+      const notification = document.createElement('div');
+      notification.className = 'fixed top-4 right-4 bg-red-500 text-white p-4 rounded-lg shadow-lg z-50 animate-bounce-in';
+      notification.innerHTML = `
+        <div class="flex items-center">
+          <i class="fas fa-exclamation-triangle mr-2"></i>
+          <div>
+            <p class="font-bold">Emergency Alert!</p>
+            <p class="text-sm">${data.patient.name} - ${data.emergency.emergencyType}</p>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(notification);
+
+      // Remove after 10 seconds
+      setTimeout(() => {
+        notification.remove();
+      }, 10000);
+    }
+
+    // Logout function
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.href = 'login.html';
+    }
+  </script>
+  <script src="js/admin-dashboard.js"></script>
+</body>
+</html>

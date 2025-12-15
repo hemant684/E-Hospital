@@ -1,0 +1,21 @@
+{
+  "name": "E-Hospital - Modern Healthcare Facility",
+  "short_name": "E-Hospital",
+  "description": "Your health, our priority. Modern healthcare at your fingertips.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3b82f6",
+  "icons": [
+    {
+      "src": "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=192&h=192&fit=crop",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=512&h=512&fit=crop",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - E-Hospital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+  <style>
+    .animate-fade-in { animation: fadeIn 1s ease-in; }
+    .animate-slide-up { animation: slideUp 1s ease-out; }
+    .animate-bounce-in { animation: bounceIn 1s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes bounceIn { 0% { transform: scale(0.3); opacity: 0; } 50% { transform: scale(1.05); } 70% { transform: scale(0.9); } 100% { transform: scale(1); opacity: 1; } }
+  </style>
+</head>
+<body class="bg-gray-100">
+  <div class="flex">
+    <!-- Sidebar -->
+    <div class="w-64 bg-white h-screen shadow-md animate-slide-up sidebar">
+      <div class="p-4">
+        <div class="flex items-center mb-4">
+          <img id="userAvatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50&h=50&fit=crop&crop=face" alt="User Avatar" class="w-12 h-12 rounded-full mr-3 shadow-lg">
+          <div>
+            <h2 class="text-xl font-bold text-blue-600">E-Hospital</h2>
+            <p class="text-sm text-gray-600">Welcome back!</p>
+          </div>
+        </div>
+      </div>
+      <nav class="mt-4">
+        <a href="index.html" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-home mr-2"></i>Home
+        </a>
+        <a href="#appointments" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-calendar-check mr-2"></i>Appointments
+        </a>
+        <a href="#medicines" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-pills mr-2"></i>Medicines
+        </a>
+        <a href="#payments" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-credit-card mr-2"></i>Payments
+        </a>
+        <a href="#analytics" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-chart-line mr-2"></i>Analytics
+        </a>
+        <a href="profile.html" class="block py-2 px-4 text-gray-700 hover:bg-blue-100 hover:text-blue-600 transition duration-300">
+          <i class="fas fa-user mr-2"></i>Profile
+        </a>
+        <a href="video.html" class="block py-2 px-4 text-green-700 hover:bg-green-100 hover:text-green-800 transition duration-300">
+          <i class="fas fa-video mr-2"></i>Video Call
+        </a>
+        <a href="#" onclick="logout()" class="block py-2 px-4 text-red-700 hover:bg-red-100 hover:text-red-800 transition duration-300">
+          <i class="fas fa-sign-out-alt mr-2"></i>Logout
+        </a>
+      </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 p-8">
+      <!-- Header -->
+      <header class="bg-white shadow-sm rounded-lg p-4 mb-8 animate-fade-in">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center">
+            <img id="headerAvatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=40&h=40&fit=crop&crop=face" alt="User Avatar" class="w-10 h-10 rounded-full mr-3">
+            <div>
+              <h1 class="text-2xl font-bold text-gray-800">Welcome , Hemant</h1>
+              <p class="text-sm text-gray-600">Patient Dashboard</p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-4">
+            <button id="homeMedicalBtn" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition duration-300">
+              <i class="fas fa-user-md mr-2"></i>Home Medical
+            </button>
+            <div class="relative">
+              <button id="notificationBtn" class="text-gray-600 hover:text-gray-800 relative">
+                <i class="fas fa-bell text-xl"></i>
+                <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
+              </button>
+              <div id="notificationDropdown" class="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg hidden z-50">
+                <div class="p-4 border-b">
+                  <h3 class="font-semibold">Notifications</h3>
+                </div>
+                <div class="max-h-64 overflow-y-auto">
+                  <div class="p-3 border-b hover:bg-gray-50">
+                    <p class="text-sm"><i class="fas fa-calendar-check text-blue-500 mr-2"></i>Appointment reminder: Dr. Smith tomorrow</p>
+                  </div>
+                  <div class="p-3 border-b hover:bg-gray-50">
+                    <p class="text-sm"><i class="fas fa-pills text-green-500 mr-2"></i>Medicine refill needed</p>
+                  </div>
+                  <div class="p-3 hover:bg-gray-50">
+                    <p class="text-sm"><i class="fas fa-credit-card text-purple-500 mr-2"></i>Payment due for lab tests</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition duration-300">
+              <i class="fas fa-sign-out-alt mr-2"></i>Logout
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <h1 class="text-3xl font-bold mb-8 animate-fade-in">Patient Dashboard</h1>
+
+      <!-- Quick Stats -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-lg shadow-md animate-bounce-in card-hover" data-aos="fade-up">
+          <i class="fas fa-calendar-check text-3xl text-blue-500 mb-2 pulse"></i>
+          <h3 class="text-2xl font-bold">5</h3>
+          <p class="text-gray-600">Total Appointments</p>
+          <span class="text-sm text-green-600 font-semibold">+2 Upcoming</span>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md animate-bounce-in card-hover" data-aos="fade-up" data-aos-delay="100">
+          <i class="fas fa-pills text-3xl text-green-500 mb-2 pulse"></i>
+          <h3 class="text-2xl font-bold">12</h3>
+          <p class="text-gray-600">Medicines Ordered</p>
+          <span class="text-sm text-yellow-600 font-semibold">2 Low Stock</span>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md animate-bounce-in card-hover" data-aos="fade-up" data-aos-delay="200">
+          <i class="fas fa-credit-card text-3xl text-purple-500 mb-2 pulse"></i>
+          <h3 class="text-2xl font-bold">$250</h3>
+          <p class="text-gray-600">Total Payments</p>
+          <span class="text-sm text-blue-600 font-semibold">Last: $50</span>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md animate-bounce-in card-hover" data-aos="fade-up" data-aos-delay="300">
+          <i class="fas fa-heartbeat text-3xl text-red-500 mb-2 pulse"></i>
+          <h3 class="text-2xl font-bold">98%</h3>
+          <p class="text-gray-600">Health Score</p>
+          <span class="text-sm text-green-600 font-semibold">Excellent</span>
+        </div>
+      </div>
+
+      <!-- Profile and Notifications Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+        <!-- Profile Summary -->
+        <div class="bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up">
+          <h2 class="text-xl font-semibold mb-4">Profile Summary</h2>
+          <div class="flex items-center mb-4">
+            <img id="userAvatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50&h=50&fit=crop&crop=face" alt="User Avatar" class="w-16 h-16 rounded-full mr-4 shadow-lg">
+            <div>
+              <h3 class="font-semibold">John Doe</h3>
+              <p class="text-sm text-gray-600">Patient ID: P12345</p>
+            </div>
+          </div>
+          <div class="space-y-2 text-sm">
+            <p><i class="fas fa-envelope mr-2 text-blue-500"></i>john@example.com</p>
+            <p><i class="fas fa-phone mr-2 text-green-500"></i>+1 234 567 890</p>
+            <p><i class="fas fa-map-marker-alt mr-2 text-red-500"></i>New York, NY</p>
+          </div>
+          <button class="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 btn-glow">Edit Profile</button>
+        </div>
+
+        <!-- Notifications -->
+        <div class="bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up" data-aos-delay="100">
+          <h2 class="text-xl font-semibold mb-4">Notifications</h2>
+          <div class="space-y-3">
+            <div class="flex items-start p-3 bg-blue-50 rounded">
+              <i class="fas fa-calendar-check text-blue-500 mt-1 mr-3"></i>
+              <div>
+                <p class="text-sm font-semibold">Appointment Reminder</p>
+                <p class="text-xs text-gray-600">Dr. Smith tomorrow at 10 AM</p>
+              </div>
+            </div>
+            <div class="flex items-start p-3 bg-green-50 rounded">
+              <i class="fas fa-pills text-green-500 mt-1 mr-3"></i>
+              <div>
+                <p class="text-sm font-semibold">Medicine Refill</p>
+                <p class="text-xs text-gray-600">Aspirin running low</p>
+              </div>
+            </div>
+            <div class="flex items-start p-3 bg-yellow-50 rounded">
+              <i class="fas fa-exclamation-triangle text-yellow-500 mt-1 mr-3"></i>
+              <div>
+                <p class="text-sm font-semibold">Payment Due</p>
+                <p class="text-xs text-gray-600">Lab test payment pending</p>
+              </div>
+            </div>
+          </div>
+          <button class="mt-4 text-blue-600 hover:text-blue-800">View All</button>
+        </div>
+
+        <!-- Health Tips -->
+        <div class="bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up" data-aos-delay="200">
+          <h2 class="text-xl font-semibold mb-4">Health Tips</h2>
+          <div class="space-y-3">
+            <div class="p-3 bg-red-50 rounded">
+              <p class="text-sm"><i class="fas fa-heart text-red-500 mr-2"></i>Stay hydrated - drink 8 glasses of water daily</p>
+            </div>
+            <div class="p-3 bg-green-50 rounded">
+              <p class="text-sm"><i class="fas fa-apple-alt text-green-500 mr-2"></i>Eat more fruits and vegetables</p>
+            </div>
+            <div class="p-3 bg-blue-50 rounded">
+              <p class="text-sm"><i class="fas fa-running text-blue-500 mr-2"></i>Exercise for 30 minutes daily</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Appointments Section -->
+      <div id="appointments" class="mb-8 bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up">
+        <h2 class="text-2xl font-semibold mb-4">My Appointments</h2>
+        <button class="bg-blue-600 text-white px-4 py-2 rounded-md mb-4 hover:bg-blue-700 transition duration-300 btn-glow" onclick="showAppointmentModal()">Book New Appointment</button>
+        <div id="appointments-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="border p-4 rounded-lg card-hover">
+            <div class="flex items-center mb-2">
+              <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=40&h=40&fit=crop&crop=face" alt="Dr. John Doe" class="w-10 h-10 rounded-full mr-3">
+              <div>
+                <h3 class="font-semibold">Dr. John Doe</h3>
+                <span class="text-sm text-blue-600 bg-blue-100 px-2 py-1 rounded-full">Cardiology</span>
+              </div>
+            </div>
+            <p class="text-sm text-gray-600">Date: 2023-10-15 | Time: 10:00 AM</p>
+            <span class="inline-block bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full mt-2">Confirmed</span>
+          </div>
+          <div class="border p-4 rounded-lg card-hover">
+            <div class="flex items-center mb-2">
+              <img src="https://images.unsplash.com/photo-1594824476967-48c9d809b4e3?w=40&h=40&fit=crop&crop=face" alt="Dr. Jane Smith" class="w-10 h-10 rounded-full mr-3">
+              <div>
+                <h3 class="font-semibold">Dr. Jane Smith</h3>
+                <span class="text-sm text-green-600 bg-green-100 px-2 py-1 rounded-full">Neurology</span>
+              </div>
+            </div>
+            <p class="text-sm text-gray-600">Date: 2023-10-18 | Time: 2:00 PM</p>
+            <span class="inline-block bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full mt-2">Pending</span>
+          </div>
+          <div class="border p-4 rounded-lg card-hover">
+            <div class="flex items-center mb-2">
+              <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=40&h=40&fit=crop&crop=face" alt="Dr. Mike Johnson" class="w-10 h-10 rounded-full mr-3">
+              <div>
+                <h3 class="font-semibold">Dr. Mike Johnson</h3>
+                <span class="text-sm text-purple-600 bg-purple-100 px-2 py-1 rounded-full">Pediatrics</span>
+              </div>
+            </div>
+            <p class="text-sm text-gray-600">Date: 2023-10-20 | Time: 11:00 AM</p>
+            <span class="inline-block bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full mt-2">Confirmed</span>
+          </div>
+          <div class="border p-4 rounded-lg card-hover">
+            <div class="flex items-center mb-2">
+              <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?w=40&h=40&fit=crop&crop=face" alt="Dr. Sarah Lee" class="w-10 h-10 rounded-full mr-3">
+              <div>
+                <h3 class="font-semibold">Dr. Sarah Lee</h3>
+                <span class="text-sm text-red-600 bg-red-100 px-2 py-1 rounded-full">Orthopedics</span>
+              </div>
+            </div>
+            <p class="text-sm text-gray-600">Date: 2023-10-22 | Time: 3:00 PM</p>
+            <span class="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full mt-2">Completed</span>
+          </div>
+          <div class="border p-4 rounded-lg card-hover">
+            <div class="flex items-center mb-2">
+              <img src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=40&h=40&fit=crop&crop=face" alt="Dr. David Kim" class="w-10 h-10 rounded-full mr-3">
+              <div>
+                <h3 class="font-semibold">Dr. David Kim</h3>
+                <span class="text-sm text-yellow-600 bg-yellow-100 px-2 py-1 rounded-full">Dermatology</span>
+              </div>
+            </div>
+            <p class="text-sm text-gray-600">Date: 2023-10-25 | Time: 9:00 AM</p>
+            <span class="inline-block bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full mt-2">Confirmed</span>
+          </div>
+          <div class="border p-4 rounded-lg card-hover">
+            <div class="flex items-center mb-2">
+              <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=40&h=40&fit=crop&crop=face" alt="Dr. Emily Chen" class="w-10 h-10 rounded-full mr-3">
+              <div>
+                <h3 class="font-semibold">Dr. Emily Chen</h3>
+                <span class="text-sm text-indigo-600 bg-indigo-100 px-2 py-1 rounded-full">Psychiatry</span>
+              </div>
+            </div>
+            <p class="text-sm text-gray-600">Date: 2023-10-28 | Time: 1:00 PM</p>
+            <span class="inline-block bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full mt-2">Pending</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Medicines Section -->
+      <div id="medicines" class="mb-8 bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up">
+        <h2 class="text-2xl font-semibold mb-4">My Medicines</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="border p-4 rounded card-hover">
+            <img src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=100&h=100&fit=crop" alt="Aspirin" class="w-16 h-16 mx-auto mb-2 rounded">
+            <h3 class="font-semibold">Aspirin</h3>
+            <p class="text-sm text-gray-600">Pain reliever</p>
+            <p class="text-green-600">In stock</p>
+            <button class="mt-2 bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 btn-glow">Order</button>
+          </div>
+          <div class="border p-4 rounded card-hover">
+            <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=100&h=100&fit=crop" alt="Ibuprofen" class="w-16 h-16 mx-auto mb-2 rounded">
+            <h3 class="font-semibold">Ibuprofen</h3>
+            <p class="text-sm text-gray-600">Anti-inflammatory</p>
+            <p class="text-green-600">In stock</p>
+            <button class="mt-2 bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 btn-glow">Order</button>
+          </div>
+          <div class="border p-4 rounded card-hover">
+            <img src="https://images.unsplash.com/photo-1550572017-edd951aa8ca9?w=100&h=100&fit=crop" alt="Paracetamol" class="w-16 h-16 mx-auto mb-2 rounded">
+            <h3 class="font-semibold">Paracetamol</h3>
+            <p class="text-sm text-gray-600">Fever reducer</p>
+            <p class="text-green-600">In stock</p>
+            <button class="mt-2 bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 btn-glow">Order</button>
+          </div>
+          <div class="border p-4 rounded card-hover">
+            <img src="https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=100&h=100&fit=crop" alt="Amoxicillin" class="w-16 h-16 mx-auto mb-2 rounded">
+            <h3 class="font-semibold">Amoxicillin</h3>
+            <p class="text-sm text-gray-600">Antibiotic</p>
+            <p class="text-green-600">In stock</p>
+            <button class="mt-2 bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 btn-glow">Order</button>
+          </div>
+          <div class="border p-4 rounded card-hover">
+            <img src="https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=100&h=100&fit=crop" alt="Vitamin D" class="w-16 h-16 mx-auto mb-2 rounded">
+            <h3 class="font-semibold">Vitamin D</h3>
+            <p class="text-sm text-gray-600">Supplement</p>
+            <p class="text-green-600">In stock</p>
+            <button class="mt-2 bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 btn-glow">Order</button>
+          </div>
+          <div class="border p-4 rounded card-hover">
+            <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=100&h=100&fit=crop" alt="Cough Syrup" class="w-16 h-16 mx-auto mb-2 rounded">
+            <h3 class="font-semibold">Cough Syrup</h3>
+            <p class="text-sm text-gray-600">Cough suppressant</p>
+            <p class="text-red-600">Out of stock</p>
+            <button class="mt-2 bg-gray-500 text-white px-3 py-1 rounded text-sm" disabled>Unavailable</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payments Section -->
+      <div id="payments" class="mb-8 bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up">
+        <h2 class="text-2xl font-semibold mb-4">Payment History</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b">
+                <th class="text-left py-2">Date</th>
+                <th class="text-left py-2">Service</th>
+                <th class="text-left py-2">Amount</th>
+                <th class="text-left py-2">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-b hover:bg-gray-50">
+                <td class="py-2">2023-10-15</td>
+                <td class="py-2">Cardiology Consultation</td>
+                <td class="py-2">$75</td>
+                <td class="py-2"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800"><i class="fas fa-check-circle mr-1"></i>Paid</span></td>
+              </tr>
+              <tr class="border-b hover:bg-gray-50">
+                <td class="py-2">2023-10-10</td>
+                <td class="py-2">Medicine Delivery</td>
+                <td class="py-2">$45</td>
+                <td class="py-2"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800"><i class="fas fa-check-circle mr-1"></i>Paid</span></td>
+              </tr>
+              <tr class="border-b hover:bg-gray-50">
+                <td class="py-2">2023-09-28</td>
+                <td class="py-2">Lab Tests</td>
+                <td class="py-2">$120</td>
+                <td class="py-2"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800"><i class="fas fa-clock mr-1"></i>Pending</span></td>
+              </tr>
+              <tr class="border-b hover:bg-gray-50">
+                <td class="py-2">2023-09-20</td>
+                <td class="py-2">Neurology Consultation</td>
+                <td class="py-2">$90</td>
+                <td class="py-2"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800"><i class="fas fa-check-circle mr-1"></i>Paid</span></td>
+              </tr>
+              <tr class="border-b hover:bg-gray-50">
+                <td class="py-2">2023-09-15</td>
+                <td class="py-2">Emergency Visit</td>
+                <td class="py-2">$150</td>
+                <td class="py-2"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800"><i class="fas fa-times-circle mr-1"></i>Failed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Analytics Section -->
+      <div id="analytics" class="mb-8 bg-white p-6 rounded-lg shadow-md animate-slide-up" data-aos="fade-up">
+        <h2 class="text-2xl font-semibold mb-4">Health Analytics</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-6">
+          <div data-aos="zoom-in" data-aos-delay="100">
+            <h3 class="text-lg font-semibold mb-4">Health Trends</h3>
+            <canvas id="healthChart" width="400" height="200"></canvas>
+          </div>
+          <div data-aos="zoom-in" data-aos-delay="200">
+            <h3 class="text-lg font-semibold mb-4">Vital Signs Distribution</h3>
+            <canvas id="vitalPieChart" width="400" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Appointment Modal -->
+  <div id="appointment-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
+    <div class="bg-white p-8 rounded-lg w-full max-w-md">
+      <h3 class="text-xl font-bold mb-4">Book Appointment</h3>
+      <form id="appointment-form">
+        <select id="doctor-select" class="w-full mb-4 p-2 border rounded" required>
+          <!-- Doctors will be loaded here -->
+        </select>
+        <input type="date" id="appointment-date" class="w-full mb-4 p-2 border rounded" required>
+        <input type="time" id="appointment-time" class="w-full mb-4 p-2 border rounded" required>
+        <textarea id="appointment-reason" placeholder="Reason" class="w-full mb-4 p-2 border rounded" required></textarea>
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Book</button>
+        <button type="button" onclick="closeAppointmentModal()" class="ml-2 bg-gray-500 text-white px-4 py-2 rounded">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Emergency Modal -->
+  <div id="emergency-modal" class="fixed inset-0 bg-black bg-opacity-75 hidden flex items-center justify-center z-50">
+    <div class="bg-white p-8 rounded-lg w-full max-w-lg shadow-2xl">
+      <div class="flex items-center mb-6">
+        <i class="fas fa-exclamation-triangle text-red-500 text-3xl mr-4"></i>
+        <h3 class="text-2xl font-bold text-red-600">Emergency Request</h3>
+      </div>
+      <p class="text-gray-600 mb-6">This is for life-threatening emergencies only. Help will be dispatched immediately.</p>
+      <form id="emergency-form">
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Emergency Type</label>
+          <select id="emergency-type" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent" required>
+            <option value="">Select emergency type</option>
+            <option value="medical">Medical Emergency</option>
+            <option value="accident">Accident</option>
+            <option value="heart_attack">Heart Attack</option>
+            <option value="stroke">Stroke</option>
+            <option value="breathing">Breathing Difficulty</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Severity</label>
+          <select id="emergency-severity" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+          <textarea id="emergency-description" placeholder="Describe the emergency situation..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent h-24 resize-none" required></textarea>
+        </div>
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+          <div class="flex items-center">
+            <i class="fas fa-map-marker-alt text-red-500 mr-2"></i>
+            <span id="location-display" class="text-sm text-gray-600">Getting your location...</span>
+          </div>
+        </div>
+        <div class="flex space-x-4">
+          <button type="submit" class="flex-1 bg-red-600 text-white py-3 px-4 rounded-lg hover:bg-red-700 transition duration-300 font-semibold">
+            <i class="fas fa-ambulance mr-2"></i>Send Emergency Request
+          </button>
+          <button type="button" onclick="closeEmergencyModal()" class="bg-gray-500 text-white py-3 px-4 rounded-lg hover:bg-gray-600 transition duration-300">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Home Medical Assistance Modal -->
+  <div id="home-medical-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white p-8 rounded-lg w-full max-w-4xl max-h-screen overflow-y-auto">
+      <div class="text-center mb-6">
+        <i class="fas fa-home text-blue-500 text-4xl mb-4"></i>
+        <h3 class="text-3xl font-bold mb-2">Home Medical Assistance</h3>
+        <p class="text-gray-600">Get first aid and medical care at home from nearby doctors and nurses</p>
+      </div>
+
+      <!-- Service Types -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-blue-50 p-6 rounded-lg text-center hover:bg-blue-100 transition duration-300">
+          <i class="fas fa-stethoscope text-4xl text-blue-500 mb-4"></i>
+          <h4 class="text-xl font-semibold mb-2">Doctor Home Visit</h4>
+          <p class="text-gray-600 mb-4">Licensed physicians for comprehensive medical care</p>
+          <span class="inline-block bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">Available 24/7</span>
+        </div>
+        <div class="bg-green-50 p-6 rounded-lg text-center hover:bg-green-100 transition duration-300">
+          <i class="fas fa-user-nurse text-4xl text-green-500 mb-4"></i>
+          <h4 class="text-xl font-semibold mb-2">Nursing Care</h4>
+          <p class="text-gray-600 mb-4">Professional nurses for wound care and health monitoring</p>
+          <span class="inline-block bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Available 24/7</span>
+        </div>
+        <div class="bg-red-50 p-6 rounded-lg text-center hover:bg-red-100 transition duration-300">
+          <i class="fas fa-first-aid text-4xl text-red-500 mb-4"></i>
+          <h4 class="text-xl font-semibold mb-2">First Aid Response</h4>
+          <p class="text-gray-600 mb-4">Immediate first aid for minor injuries and illnesses</p>
+          <span class="inline-block bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm">Within 30 mins</span>
+        </div>
+      </div>
+
+      <!-- Quick Request Section -->
+      <div class="bg-gradient-to-r from-blue-500 to-blue-700 text-white p-6 rounded-lg mb-8">
+        <h4 class="text-2xl font-bold mb-4">Need Help Now?</h4>
+        <p class="mb-

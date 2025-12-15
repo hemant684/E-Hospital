@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="E-Hospital: Modern healthcare at your fingertips. Book appointments, access emergency services, and consult doctors online.">
+  <meta name="keywords" content="hospital, healthcare, doctor, appointment, emergency, telemedicine">
+  <meta name="author" content="E-Hospital Team">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
+  <link rel="manifest" href="manifest.json">
+  <title>E-Hospital - Modern Healthcare Facility</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+  <style>
+    .animate-fade-in { animation: fadeIn 1s ease-in; }
+    .animate-slide-up { animation: slideUp 1s ease-out; }
+    .animate-bounce-in { animation: bounceIn 1s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes bounceIn { 0% { transform: scale(0.3); opacity: 0; } 50% { transform: scale(1.05); } 70% { transform: scale(0.9); } 100% { transform: scale(1); opacity: 1; } }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <!-- Header -->
+  <header class="bg-white shadow-md">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="text-2xl font-bold text-blue-600">E-Hospital</div>
+      <nav class="hidden md:flex space-x-6">
+        <a href="#home" class="text-gray-700 hover:text-blue-600">Home</a>
+        <a href="#services" class="text-gray-700 hover:text-blue-600">Services</a>
+        <a href="#doctors" class="text-gray-700 hover:text-blue-600">Doctors</a>
+        <a href="#contact" class="text-gray-700 hover:text-blue-600">Contact</a>
+        <div id="auth-nav" class="flex items-center space-x-2">
+          <!-- Login button (shown when not authenticated) -->
+          <a href="login.html" id="login-link" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">Login</a>
+          
+          <!-- Profile section (shown when authenticated) -->
+          <div id="profile-section" class="hidden flex items-center space-x-2">
+            <img id="profile-avatar" src="https://via.placeholder.com/32?text=U" alt="Profile" class="w-8 h-8 rounded-full">
+            <span id="profile-name" class="text-gray-700 font-medium"></span>
+            <div class="relative">
+              <button id="profile-dropdown" class="text-gray-700 hover:text-blue-600 flex items-center">
+                <i class="fas fa-user-circle text-2xl"></i>
+              </button>
+              <div id="dropdown-menu" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 hidden z-50">
+                <a href="profile.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                <a href="#" id="logout-link" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div class="md:hidden">
+        <button id="menu-btn" class="text-gray-700 focus:outline-none">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="home" class="hero-bg text-white py-32 relative overflow-hidden" style="background-image: url('https://images.unsplash.com/photo-1559757148-5c350d0d3c56?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');">
+    <div class="absolute inset-0 bg-gradient-to-r from-blue-900/80 to-purple-900/80"></div>
+    <div class="container mx-auto px-4 text-center relative z-10" data-aos="fade-up">
+      <h1 class="text-4xl md:text-6xl font-bold mb-4 animate-fade-in" data-aos="zoom-in" data-aos-delay="200">Welcome to E-Hospital</h1>
+      <p class="text-xl mb-8" data-aos="fade-in" data-aos-delay="400">Your health, our priority. Modern healthcare at your fingertips.</p>
+      <a href="login.html?redirect=dashboard-new.html" class="bg-white text-blue-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition duration-300 btn-glow" data-aos="bounce-in" data-aos-delay="600">Get Started</a>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section id="services" class="py-16 svg-bg">
+    <div class="container mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-12 animate-slide-up" data-aos="fade-up">Our Services</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-8">
+        <div class="bg-white p-6 rounded-lg shadow-md card-hover animate-bounce-in stagger-1 cursor-pointer" data-aos="flip-left" onclick="accessService('emergency.html')">
+          <i class="fas fa-ambulance text-4xl text-red-500 mb-4 float-icon"></i>
+          <h3 class="text-xl font-semibold mb-2">Emergency Services</h3>
+          <p>24/7 emergency care with location-based doctor and responder search.</p>
+          <i class="fas fa-map-marker-alt text-sm text-gray-400 mt-2"></i>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md card-hover animate-bounce-in stagger-2 cursor-pointer" data-aos="flip-left" data-aos-delay="100" onclick="accessService('dashboard-new.html')">
+          <i class="fas fa-calendar-check text-4xl text-green-500 mb-4 float-icon"></i>
+          <h3 class="text-xl font-semibold mb-2">Appointment Booking</h3>
+          <p>Easy online booking with doctors, time slots, and instant confirmations.</p>
+          <i class="fas fa-clock text-sm text-gray-400 mt-2"></i>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md card-hover animate-bounce-in stagger-3 cursor-pointer" data-aos="flip-left" data-aos-delay="200" onclick="accessService('medicine.html')">
+          <i class="fas fa-pills text-4xl text-blue-500 mb-4 float-icon"></i>
+          <h3 class="text-xl font-semibold mb-2">Medicine Delivery</h3>
+          <p>Request medicine delivery and lab test sample collection from nearby facilities.</p>
+          <i class="fas fa-truck text-sm text-gray-400 mt-2"></i>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md card-hover animate-bounce-in stagger-4 cursor-pointer" data-aos="flip-left" data-aos-delay="300" onclick="accessService('video.html')">
+          <i class="fas fa-video text-4xl text-purple-500 mb-4 float-icon"></i>
+          <h3 class="text-xl font-semibold mb-2">Online Counseling</h3>
+          <p>Connect with doctors via secure video calls for personalized care.</p>
+          <i class="fas fa-shield-alt text-sm text-gray-400 mt-2"></i>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md card-hover animate-bounce-in stagger-5 cursor-pointer" data-aos="flip-left" data-aos-delay="400" onclick="accessService('medicine.html')">
+          <i class="fas fa-flask text-4xl text-orange-500 mb-4 float-icon"></i>
+          <h3 class="text-xl font-semibold mb-2">Lab Tests</h3>
+          <p>Book lab tests at home with quick results and expert analysis.</p>
+          <i class="fas fa-microscope text-sm text-gray-400 mt-2"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Doctors Section -->
+  <section id="doctors" class="py-16 bg-gray-100">
+    <div class="container mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-12 animate-slide-up" data-aos="fade-up">Our Expert Doctors</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="bg-white p-6 rounded-lg shadow-md card-hover animate-fade-in stagger-1" data-aos="fade-up" data-aos-delay="100">
+          <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150&h=150&fit=crop&crop=face" alt="Dr. John Doe" class="w-24 h-24 rounded-full mx-auto mb-4 shadow-lg">
+          <h3 class="text-xl font-semibold text-center mb-2">Dr. John Doe</h3>
+          <span class="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full mx-auto block mb-2">Cardiology</span>
+          <p class="text-center text-gray-600 mb-4">15 years of experience in heart care.</p>
+          <button onclick="bookDoctor('Dr. John Doe', 'Cardiology')" class="block w-full bg-blue-600 text-white py-2 rounded-md text-center hover:bg-blue-700 btn-glow transition duration-300">Book Now</button>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md card-hover animate-fade-in stagger-2" data-aos="fade-up" data-aos-delay="200">
+          <img src="https://images.unsplash.com/photo-1594824476967-48c9d809b4e3?w=150&h=150&fit=crop&crop=face" alt="Dr. Jane Smith" class="w-24 h-24 rounded-full mx-auto mb-4 shadow-lg">
+          <h3 class="text-xl font-semibold text-center mb-2">Dr. Jane Smith</h3>
+          <span class="inline-block bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full mx-auto block mb-2">Neurology</span>
+          <p class="text-center text-gray-600 mb-4">Specialist in brain and nervous system disorders.</p>
+          <button onclick="bookDoctor('Dr. Jane Smith', 'Neurology')" class="block w-full bg-green-600 text-white py-2 rounded-md text-center hover:bg-green-700 btn-glow transition duration-300">Book Now</button>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md card-hover animate-fade-in stagger-3" data-aos="fade-up" data-aos-delay="300">
+          <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=150&h=150&fit=crop&crop=face" alt="Dr. Mike Johnson" class="w-24 h-24 rounded-full mx-auto mb-4 shadow-lg">
+          <h3 class="text-xl font-semibold text-center mb-2">Dr. Mike Johnson</h3>
+          <span class="inline-block bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full mx-auto block mb-2">Pediatrics</span>
+          <p class="text-center text-gray-600 mb-4">Dedicated to children's health and wellness.</p>
+          <button onclick="bookDoctor('Dr. Mike Johnson', 'Pediatrics')" class="block w-full bg-purple-600 text-white py-2 rounded-md text-center hover:bg-purple-700 btn-glow transition duration-300">Book Now</button>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md card-hover animate-fade-in stagger-4" data-aos="fade-up" data-aos-delay="400">
+          <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?w=150&h=150&fit=crop&crop=face" alt="Dr. Sarah Lee" class="w-24 h-24 rounded-full mx-auto mb-4 shadow-lg">
+          <h3 class="text-xl font-semibold text-center mb-2">Dr. Sarah Lee</h3>
+          <span class="inline-block bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full mx-auto block mb-2">Orthopedics</span>
+          <p class="text-center text-gray-600 mb-4">Expert in bone and joint treatments.</p>
+          <button onclick="bookDoctor('Dr. Sarah Lee', 'Orthopedics')" class="block w-full bg-red-600 text-white py-2 rounded-md text-center hover:bg-red-700 btn-glow transition duration-300">Book Now</button>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md card-hover animate-fade-in stagger-5" data-aos="fade-up" data-aos-delay="500">
+          <img src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=150&h=150&fit=crop&crop=face" alt="Dr. David Kim" class="w-24 h-24 rounded-full mx-auto mb-4 shadow-lg">
+          <h3 class="text-xl font-semibold text-center mb-2">Dr. David Kim</h3>
+          <span class="inline-block bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full mx-auto block mb-2">Dermatology</span>
+          <p class="text-center text-gray-600 mb-4">Skin care and cosmetic treatments specialist.</p>
+          <button onclick="bookDoctor('Dr. David Kim', 'Dermatology')" class="block w-full bg-yellow-600 text-white py-2 rounded-md text-center hover:bg-yellow-700 btn-glow transition duration-300">Book Now</button>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md card-hover animate-fade-in stagger-1" data-aos="fade-up" data-aos-delay="600">
+          <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=150&h=150&fit=crop&crop=face" alt="Dr. Emily Chen" class="w-24 h-24 rounded-full mx-auto mb-4 shadow-lg">
+          <h3 class="text-xl font-semibold text-center mb-2">Dr. Emily Chen</h3>
+          <span class="inline-block bg-indigo-100 text-indigo-800 text-xs px-2 py-1 rounded-full mx-auto block mb-2">Psychiatry</span>
+          <p class="text-center text-gray-600 mb-4">Mental health and wellness expert.</p>
+          <button onclick="bookDoctor('Dr. Emily Chen', 'Psychiatry')" class="block w-full bg-indigo-600 text-white py-2 rounded-md text-center hover:bg-indigo-700 btn-glow transition duration-300">Book Now</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Analytics Section -->
+  <section class="py-16">
+    <div class="container mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-12 animate-slide-up" data-aos="fade-up">Hospital Analytics</h2>
+      <div class="bg-white p-6 rounded-lg shadow-md" data-aos="zoom-in">
+        <canvas id="analyticsChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="py-16 bg-gradient-to-r from-blue-50 to-purple-50">
+    <div class="container mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-12 animate-slide-up" data-aos="fade-up">What Our Patients Say</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="bg-white p-6 rounded-lg shadow-md card-hover" data-aos="fade-up" data-aos-delay="100">
+          <div class="flex items-center mb-4">
+            <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?w=50&h=50&fit=crop&crop=face" alt="Patient 1" class="w-12 h-12 rounded-full mr-4">
+            <div>
+              <h4 class="font-semibold">Sarah Johnson</h4>
+              <div class="flex text-yellow-400">
+                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+              </div>
+            </div>
+          </div>
+          <p class="text-gray-600 italic">"E-Hospital made booking appointments so easy. The doctors are professional and caring."</p>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md card-hover" data-aos="fade-up" data-aos-delay="200">
+          <div class="flex items-center mb-4">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50&h=50&fit=crop&crop=face" alt="Patient 2" class="w-12 h-12 rounded-full mr-4">
+            <div>
+              <h4 class="font-semibold">Michael Chen</h4>
+              <div class="flex text-yellow-400">
+                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+              </div>
+            </div>
+          </div>
+          <p class="text-gray-600 italic">"The online counseling feature saved me time and provided excellent care from home."</p>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md card-hover" data-aos="fade-up" data-aos-delay="300">
+          <div class="flex items-center mb-4">
+            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=50&h=50&fit=crop&crop=face" alt="Patient 3" class="w-12 h-12 rounded-full mr-4">
+            <div>
+              <h4 class="font-semibold">Emily Rodriguez</h4>
+              <div class="flex text-yellow-400">
+                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+              </div>
+            </div>
+          </div>
+          <p class="text-gray-600 italic">"Medicine delivery was prompt and the staff was very helpful throughout."</p>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md card-hover" data-aos="fade-up" data-aos-delay="400">
+          <div class="flex items-center mb-4">
+            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50&h=50&fit=crop&crop=face" alt="Patient 4" class="w-12 h-12 rounded-full mr-4">
+            <div>
+              <h4 class="font-semibold">David Thompson</h4>
+              <div class="flex text-yellow-400">
+                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+              </div>
+            </div>
+          </div>
+          <p class="text-gray-600 italic">"Emergency services were quick and efficient. Highly recommend E-Hospital."</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Video Conference Section -->
+  <section class="py-16 bg-blue-50">
+    <div class="container mx-auto px-4 text-center">
+      <h2 class="text-3xl font-bold mb-8 animate-slide-up" data-aos="fade-up">Online Counseling</h2>
+      <p class="text-xl mb-8" data-aos="fade-in">Connect with our doctors via video call for personalized care.</p>
+      <a href="video.html" class="bg-blue-600 text-white px-8 py-3 rounded-full font-semibold hover:bg-blue-700 transition duration-300 animate-bounce-in btn-glow" data-aos="bounce-in">Start Video Call</a>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="py-16">
+    <div class="container mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-12 animate-slide-up" data-aos="fade-up">Contact Us</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+        <div data-aos="fade-right">
+          <h3 class="text-2xl font-semibold mb-6">Get In Touch</h3>
+          <div class="space-y-4">
+            <div class="flex items-center">
+              <i class="fas fa-map-marker-alt text-blue-500 mr-4 text-xl"></i>
+              <span>123 Healthcare Ave, Medical City, MC 12345</span>
+            </div>
+            <div class="flex items-center">
+              <i class="fas fa-phone text-blue-500 mr-4 text-xl"></i>
+              <span>+1 (555) 123-4567</span>
+            </div>
+            <div class="flex items-center">
+              <i class="fas fa-envelope text-blue-500 mr-4 text-xl"></i>
+              <span>info@e-hospital.com</span>
+            </div>
+            <div class="flex items-center">
+              <i class="fas fa-clock text-blue-500 mr-4 text-xl"></i>
+              <span>24/7 Emergency Services Available</span>
+            </div>
+          </div>
+          <div class="mt-8">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3022.1422937950147!2d-73.98731968482413!3d40.75889497932681!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c25855c6480299%3A0x55194ec5a1ae072e!2sTimes+Square!5e0!3m2!1sen!2sus!4v1560216270844!5m2!1sen!2sus" width="100%" height="200" frameborder="0" style="border:0;" allowfullscreen="" aria-hidden="false" tabindex="0"></iframe>
+          </div>
+        </div>
+        <div data-aos="fade-left">
+          <form class="bg-white p-8 rounded-lg shadow-md">
+            <div class="mb-4">
+              <label class="block text-gray-700 mb-2" for="contact-name">Name</label>
+              <input type="text" id="contact-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus" required>
+            </div>
+            <div class="mb-4">
+              <label class="block text-gray-700 mb-2" for="contact-email">Email</label>
+              <input type="email" id="contact-email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus" required>
+            </div>
+            <div class="mb-4">
+              <label class="block text-gray-700 mb-2" for="contact-subject">Subject</label>
+              <input type="text" id="contact-subject" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus" required>
+            </div>
+            <div class="mb-6">
+              <label class="block text-gray-700 mb-2" for="contact-message">Message</label>
+              <textarea id="contact-message" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 input-focus" required></textarea>
+            </div>
+            <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-300 btn-glow">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-white py-12">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <h3 class="text-xl font-bold mb-4">E-Hospital</h3>
+          <p class="text-gray-400">Your health, our priority. Modern healthcare at your fingertips.</p>
+        </div>
+        <div>
+          <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+          <ul class="space-y-2">
+            <li><a href="#home" class="text-gray-400 hover:text-white transition duration-300">Home</a></li>
+            <li><a href="#services" class="text-gray-400 hover:text-white transition duration-300">Services</a></li>
+            <li><a href="#doctors" class="text-gray-400 hover:text-white transition duration-300">Doctors</a></li>
+            <li><a href="#contact" class="text-gray-400 hover:text-white transition duration-300">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-lg font-semibold mb-4">Services</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Emergency Care</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Appointments</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Medicine Delivery</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Online Counseling</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-lg font-semibold mb-4">Follow Us</h4>
+          <div class="flex space-x-4">
+            <a href="#" class="text-gray-400 hover:text-white transition duration-300"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="text-gray-400 hover:text-white transition duration-300"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="text-gray-400 hover:text-white transition duration-300"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="text-gray-400 hover:text-white transition duration-300"><i class="fab fa-linkedin-in"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-gray-700 mt-8 pt-8 text-center">
+        <p>&copy; 2023 E-Hospital. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    AOS.init();
+  </script>
+  <script>
+    // Analytics Chart
+    const ctx = document.getElementById('analyticsChart').getContext('2d');
+    const analyticsChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        datasets: [{
+          label: 'Patient Visits',
+          data: [120, 150, 180, 200, 250, 300, 280, 320, 350, 400, 380, 420],
+          borderColor: 'rgb(59, 130, 246)',
+          backgroundColor: 'rgba(59, 130, 246, 0.1)',
+          tension: 0.4,
+          pointHoverRadius: 8
+        }, {
+          label: 'Appointments',
+          data: [100, 130, 160, 180, 220, 270, 250, 290, 320, 370, 350, 390],
+          borderColor: 'rgb(16, 185, 129)',
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          tension: 0.4,
+          pointHoverRadius: 8
+        }, {
+          label: 'Revenue ($k)',
+          data: [15, 18, 22, 25, 30, 35, 32, 38, 42, 48, 45, 52],
+          borderColor: 'rgb(245, 158, 11)',
+          backgroundColor: 'rgba(245, 158, 11, 0.1)',
+          tension: 0.4,
+          pointHoverRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        interaction: {
+          mode: 'index',
+          intersect: false,
+        },
+        plugins: {
+          legend: {
+            position: 'top',
+          },
+          title: {
+            display: true,
+            text: 'Monthly Hospital Statistics'
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                let label = context.dataset.label || '';
+                if (label) {
+                  label += ': ';
+                }
+                if (context.datasetIndex === 2) {
+                  label += '$' + context.parsed.y + 'k';
+                } else {
+                  label += context.parsed.y;
+                }
+                return label;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
