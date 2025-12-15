@@ -1,0 +1,21 @@
+# Node modules
+node_modules/
+server/node_modules/
+
+# Server environment
+server/.env
+.env
+
+# Uploads and build artifacts
+server/uploads/
+uploads/
+dist/
+
+# OS files
+.DS_Store
+
+# Logs
+npm-debug.log*
+
+# VS Code
+.vscode/
